@@ -1,0 +1,37 @@
+.upload-card {
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 24px 60px rgba(15,23,42,.12) !important;
+}
+
+.upload-icon {
+    width: 88px;
+    height: 88px;
+    margin: auto;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: #fff;
+    background: linear-gradient(135deg,#2563eb,#06b6d4);
+    box-shadow: 0 18px 40px rgba(37,99,235,.28);
+}
+
+.upload-dropzone {
+    transition: all .25s ease;
+    cursor: pointer;
+}
+
+.upload-dropzone:hover {
+    transform: translateY(-3px);
+    border-color: #2563eb !important;
+    box-shadow: 0 14px 34px rgba(37,99,235,.12);
+}
+
+.upload-btn {
+    background: linear-gradient(90deg,#2563eb,#06b6d4);
+    border: none;
+    font-weight: 700;
+    box-shadow: 0 14px 30px rgba(37,99,235,.28);
+}

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+
+    <!-- Left form -->
+    <div class="auth-form">
+
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div class="auth-logo text-dark mb-0">
+                <div class="logo-box text-primary">🚀</div>
+                <span>CareerPilot AI</span>
+            </div>
+
+            <div class="text-muted">
+                Already have an account?
+                <a href="{% url 'login' %}" class="fw-semibold text-decoration-none">Login</a>
+            </div>
+        </div>
+
+        <h2>Create account</h2>
+        <p class="subtitle">Create an account to get started with CareerPilot AI.</p>
+
+        <form method="post" class="d-grid gap-3">
+            {% csrf_token %}
+
+            <div>
+                <label class="form-label fw-semibold">Username</label>
+                {{ form.username }}
+            </div>
+
+            <div>
+                <label class="form-label fw-semibold">Email address</label>
+                {{ form.email }}
+            </div>
+
+            <div>
+                <label class="form-label fw-semibold">Account type</label>
+                {{ form.role }}
+            </div>
+
+            <div>
+                <label class="form-label fw-semibold">Password</label>
+                {{ form.password1 }}
+            </div>
+
+            <div>
+                <label class="form-label fw-semibold">Confirm password</label>
+                {{ form.password2 }}
+            </div>
+
+            <button type="submit" class="register-btn w-100">
+                Create Account
+            </button>
+        </form>
+
+        <div class="divider">or continue with</div>
+
+        <div class="d-grid gap-3">
+            <button type="button" class="social-btn w-100">
+                Continue with Google
+            </button>
+
+            <button type="button" class="social-btn w-100">
+                Continue with GitHub
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Right gradient panel -->
+    <div class="auth-sidebar">
+        <a href="{% url 'home' %}" class="text-white-50 text-decoration-none small mb-5">← back home</a>
+
+        <h1>Register.</h1>
+
+        <p>
+            Build ATS-friendly resumes, get AI-powered career roadmaps,
+            practice mock interviews, and connect with recruiters from one platform.
+        </p>
+
+        <div class="feature-chips">
+            <span>ATS Resume</span>
+            <span>AI Roadmap</span>
+            <span>Mock Interview</span>
+            <span>Job Matching</span>
+        </div>
+    </div>
+
+</div>
+
+
+</div>
+
+{% endblock %}
