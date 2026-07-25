@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from .forms import ResumeUploadForm
 from .models import Resume
 from django.contrib import messages
-
+from ai_engine.utils import analyze_resume
 
 
 @login_required
@@ -40,4 +40,14 @@ def delete_resume(request, resume_id):
 
     messages.success(request, 'Resume deleted successfully!')
     return redirect('resume_list')
+@login_required
+def analyze_latest_resume(request):
+    resume = Resume.objects.filter(user=request.user).order_by('-uploaded_at').first()
 
+    if not resume:
+        messages.warning(request, 'Please upload a resume first.')
+        return redirect('upload_resume')
+
+    result = analyze_resume(resume.resume_file.path)
+
+    return render(request, 'resumes/analysis.html', {'result': result})

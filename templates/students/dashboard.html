@@ -10,6 +10,22 @@
         <h1 class="fw-bold mb-1">🎓 Student Dashboard</h1>
         <p class="text-white mb-0">Welcome back, {{ user.username }}</p>
     </div>
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+        <div>
+            <h4 class="fw-bold mb-1">🤖 AI Career Analysis</h4>
+            <p class="text-muted mb-0">
+                Get your ATS score, predicted career role, and personalized skill recommendations instantly.
+            </p>
+        </div>
+
+        <a href="{% url 'resume_analysis' %}" class="btn btn-primary rounded-pill px-4">
+            Analyze Resume
+        </a>
+
+    </div>
+</div>
 <div class="d-flex flex-wrap gap-3 mb-4">
     <a href="{% url 'upload_resume' %}" class="btn btn-primary rounded-pill px-4 py-2">
         📄 Upload Resume
@@ -18,7 +34,7 @@
     📂 My Resumes
 </a>
 
-    <a href="#analysis" class="btn btn-outline-light rounded-pill px-4 py-2">
+    <a href="{% url 'resume_analysis' %}"class="btn btn-outline-light rounded-pill px-4 py-2">
         🤖 Analyze Resume
     </a>
 

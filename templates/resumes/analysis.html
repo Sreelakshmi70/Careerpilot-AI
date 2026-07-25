@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Career Analysis{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+ <div class="card border-0 shadow-lg rounded-4 p-4">
+
+            <div class="text-center mb-4">
+                <h2 class="fw-bold">🤖 AI Career Analysis</h2>
+                <p class="text-muted">
+                    Your resume has been analyzed across multiple industries and career domains.
+                </p>
+            </div>
+
+            <!-- ATS Score -->
+            <div class="text-center mb-4">
+
+                {% if result.score >= 75 %}
+                    <div class="display-2 fw-bold text-success">{{ result.score }}%</div>
+                {% elif result.score >= 50 %}
+                    <div class="display-2 fw-bold text-warning">{{ result.score }}%</div>
+                {% else %}
+                    <div class="display-2 fw-bold text-danger">{{ result.score }}%</div>
+                {% endif %}
+
+                <p class="text-muted mb-3">ATS Compatibility Score</p>
+
+                <div class="progress rounded-pill" style="height: 12px;">
+                    <div class="progress-bar {% if result.score >= 75 %}bg-success{% elif result.score >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                         role="progressbar"
+                         style="width: {{ result.score }}%;">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Predicted Role -->
+            <div class="mb-4">
+                <h5 class="fw-bold">🎯 Predicted Career Role</h5>
+                <span class="badge bg-success fs-6 px-4 py-2 rounded-pill">
+                    {{ result.role }}
+                </span>
+            </div>
+
+            <!-- Alternative Roles -->
+            <div class="mt-3 mb-4">
+                <h6 class="fw-bold">🔥 Also suitable for</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for role, score in result.role_scores.items %}
+                        {% if score > 0 and role != result.role %}
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-2">
+                                {{ role }} ({{ score }})
+                            </span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Matched Skills -->
+            <div class="mb-4">
+                <h5 class="fw-bold">✅ Matched Skills</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for skill in result.matched %}
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+                            {{ skill }}
+                        </span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Missing Skills -->
+            <div class="mb-4">
+                <h5 class="fw-bold">⚠️ Suggested Skills to Improve</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for skill in result.missing %}
+                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2">
+                            {{ skill }}
+                        </span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- AI Suggestion -->
+            <div class="alert alert-info rounded-4">
+                <strong>💡 AI Suggestion:</strong>
+                Improve your resume by adding projects, certifications, or experience related to
+                <strong>{{ result.missing|join:", " }}</strong>.
+            </div>
+
+            <!-- Button -->
+            <div class="text-center mt-4">
+                <a href="{% url 'upload_resume' %}" class="btn btn-primary rounded-pill px-4">
+                    Analyze Another Resume
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+</div>
+
+{% endblock %}
