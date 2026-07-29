@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from recruiters.models import Job
 # Create your models here.
 
 
