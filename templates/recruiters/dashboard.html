@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-
+{% load static %}
 {% block content %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
@@ -7,5 +7,37 @@
 <div class="container py-5">
     <h1>🏢 Recruiter Dashboard</h1>
     <p>Welcome {{ user.username }}</p>
+</div>
+<h2>My Jobs</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Location</th>
+            <th>Job Type</th>
+            <th>Salary</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    {% for job in jobs %}
+        <tr>
+            <td>{{ job.title }}</td>
+            <td>{{ job.location }}</td>
+            <td>{{ job.job_type }}</td>
+            <td>{{ job.salary }}</td>
+        </tr>
+    {% empty %}
+        <tr>
+            <td colspan="4">No jobs posted yet.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+<div class="text-end mb-4">
+    <a href="{% url 'post_job' %}" class="btn btn-primary rounded-pill">
+        ➕ Post New Job
+    </a>
 </div>
 {% endblock %}
