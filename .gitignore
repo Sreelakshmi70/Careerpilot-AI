@@ -1,0 +1,26 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Local Django database (optional: comment out if you want to keep initial sqlite)
+# db.sqlite3
+*.log
+
+# Media files (ignore actual uploaded user resumes)
+media/resumes/*
+!media/resumes/.gitkeep
+
+# Environment variables
+.env
+.env.local
+
+# macOS files
+.DS_Store
+.DS_Store?
+._*
+
+# IDEs
+.vscode/
+.idea/

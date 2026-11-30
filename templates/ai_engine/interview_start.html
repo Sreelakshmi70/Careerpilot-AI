@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Mock Interview Simulator - CareerPilot{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill mb-2">
+                    🎙️ REAL-TIME AI INTERVIEW PREPARATION
+                </span>
+                <h2 class="fw-bold mt-2">AI Technical & Behavioral Mock Interview</h2>
+                <p class="text-muted">
+                    Practice real interview questions tailored to your dream career role, receive instant AI scoring, and learn how to structure high-impact answers.
+                </p>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-4">
+                <h5 class="fw-bold mb-3">🎯 Configure Your Interview Session</h5>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold text-secondary">Target Career Role</label>
+                        <div class="input-group">
+                            <input type="text" name="role" class="form-control form-control-lg rounded-start-3" value="{{ suggested_role }}" placeholder="e.g. Python Developer, Full Stack Developer" required>
+                        </div>
+                        <small class="text-muted">Auto-detected from your latest resume: <strong>{{ suggested_role }}</strong></small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small text-muted fw-bold d-block">OR PICK A POPULAR TRACK:</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for r in available_roles %}
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="document.querySelector('input[name=role]').value='{{ r }}'">
+                                    {{ r }}
+                                </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 mb-4">
+                        <h6 class="fw-bold mb-2 small text-dark">📋 What to Expect:</h6>
+                        <ul class="list-unstyled mb-0 small text-secondary">
+                            <li class="mb-1">✔ 4 In-depth technical architecture and problem-solving questions.</li>
+                            <li class="mb-1">✔ Instant AI evaluation analyzing keywords, depth, and clarity.</li>
+                            <li class="mb-0">✔ Model answers & personalized coaching tips upon completion.</li>
+                        </ul>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill w-100 py-3 fw-bold shadow-sm">
+                        🚀 Start AI Mock Interview &rarr;
+                    </button>
+                </form>
+            </div>
+
+            {% if recent_sessions %}
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h6 class="fw-bold mb-3">📜 Your Recent Mock Interviews</h6>
+                <div class="list-group list-group-flush">
+                    {% for session in recent_sessions %}
+                    <a href="{% url 'interview_report' session.id %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3 border-0 border-bottom">
+                        <div>
+                            <div class="fw-bold">{{ session.role }} Interview</div>
+                            <small class="text-muted">{{ session.completed_at|date:"M d, Y H:i" }}</small>
+                        </div>
+                        <div>
+                            <span class="badge {% if session.overall_score >= 75 %}bg-success{% elif session.overall_score >= 50 %}bg-warning text-dark{% else %}bg-danger{% endif %} rounded-pill px-3 py-2 fs-6">
+                                {{ session.overall_score }}/100
+                            </span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

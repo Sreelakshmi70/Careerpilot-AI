@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Live Interview - {{ session.role }} | CareerPilot AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <!-- Header Banner -->
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <span class="badge bg-primary rounded-pill px-3 py-1 mb-2">LIVE SESSION</span>
+                    <h2 class="fw-bold mb-0">🎙️ {{ session.role }} Mock Interview</h2>
+                    <p class="text-muted small mb-0">Answer all questions thoroughly to receive an accurate AI performance breakdown.</p>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fs-6">
+                        4 Questions
+                    </span>
+                </div>
+            </div>
+
+            <!-- Questions Form -->
+            <form method="POST">
+                {% csrf_token %}
+
+                {% for q in session.questions %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-light text-primary border border-primary-subtle rounded-pill px-3 py-1 fw-bold">
+                            Question {{ forloop.counter }} of {{ session.questions|length }}
+                        </span>
+                        <span class="badge bg-secondary-subtle text-secondary border rounded-pill px-3 py-1 small">
+                            {{ q.category }}
+                        </span>
+                    </div>
+
+                    <h5 class="fw-bold text-dark mb-3">
+                        {{ q.question }}
+                    </h5>
+
+                    <div class="mb-2">
+                        <textarea
+                            name="answer_{{ q.id }}"
+                            class="form-control rounded-3 p-3"
+                            rows="5"
+                            placeholder="Type your structured answer here. Include relevant architectural mechanisms, design decisions, and real-world project examples..."
+                            required></textarea>
+                    </div>
+
+                    <div class="text-muted small d-flex justify-content-between">
+                        <span>💡 Tip: Mention key technical concepts, tools, and trade-offs.</span>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <!-- Submit Button -->
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <a href="{% url 'start_mock_interview' %}" class="btn btn-outline-secondary rounded-pill px-4" onclick="return confirm('Exit this session? Your answers will not be saved.')">
+                        Cancel Session
+                    </a>
+                    <button type="submit" class="btn btn-success btn-lg rounded-pill px-5 shadow-sm fw-bold">
+                        ⚡ Submit & Get AI Evaluation &rarr;
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

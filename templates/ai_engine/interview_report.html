@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Interview Performance Report - {{ session.role }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <!-- Back navigation -->
+            <div class="mb-4 d-flex justify-content-between align-items-center">
+                <a href="{% url 'start_mock_interview' %}" class="text-decoration-none text-muted fw-bold">
+                    &larr; Back to Interview Portal
+                </a>
+                <span class="text-muted small">Completed on {{ session.completed_at|date:"M d, Y H:i" }}</span>
+            </div>
+
+            <!-- Score Summary Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-5 text-center bg-white">
+                <span class="badge bg-light text-primary border border-primary-subtle px-3 py-2 rounded-pill mx-auto mb-3">
+                    OFFICIAL AI INTERVIEW SCORECARD
+                </span>
+
+                <h1 class="display-3 fw-bold mb-2 {% if session.overall_score >= 75 %}text-success{% elif session.overall_score >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                    {{ session.overall_score }}<span class="fs-4 text-muted">/100</span>
+                </h1>
+
+                {% if session.overall_score >= 75 %}
+                    <span class="badge bg-success-subtle text-success fs-6 px-4 py-2 rounded-pill mx-auto mb-3">
+                        🎉 Interview Ready - Strong Performance!
+                    </span>
+                    <p class="text-secondary max-w-500 mx-auto">
+                        Your technical explanations demonstrated sound conceptual grasp and clear articulation. Keep practicing to maintain this momentum!
+                    </p>
+                {% elif session.overall_score >= 50 %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis fs-6 px-4 py-2 rounded-pill mx-auto mb-3">
+                        ⚖️ Competent Foundation - Room for Polish
+                    </span>
+                    <p class="text-secondary max-w-500 mx-auto">
+                        You addressed the questions with good context, but missed a few in-depth architectural keywords. Review the model answers below.
+                    </p>
+                {% else %}
+                    <span class="badge bg-danger-subtle text-danger fs-6 px-4 py-2 rounded-pill mx-auto mb-3">
+                        ⚠️ Needs Further Technical Deep-Dive
+                    </span>
+                    <p class="text-secondary max-w-500 mx-auto">
+                        Focus on expanding your answers with more technical vocabulary, concrete project details, and standard framework mechanisms.
+                    </p>
+                {% endif %}
+
+                <div class="d-flex justify-content-center gap-2 mt-3">
+                    <a href="{% url 'start_mock_interview' %}" class="btn btn-primary rounded-pill px-4">
+                        🔄 Practice Another Role
+                    </a>
+                    <a href="{% url 'career_roadmap' %}" class="btn btn-outline-secondary rounded-pill px-4">
+                        🗺️ View Learning Roadmap
+                    </a>
+                </div>
+            </div>
+
+            <!-- Detailed Question Breakdown -->
+            <h4 class="fw-bold mb-4">📝 Detailed Question Evaluations</h4>
+
+            {% for item in reviewed_questions %}
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-light text-dark border px-3 py-1 rounded-pill">
+                        Question {{ forloop.counter }} &bull; {{ item.question.category }}
+                    </span>
+                    <span class="badge {% if item.evaluation.score >= 75 %}bg-success{% elif item.evaluation.score >= 50 %}bg-warning text-dark{% else %}bg-danger{% endif %} fs-6 rounded-pill px-3 py-1">
+                        Score: {{ item.evaluation.score }}/100
+                    </span>
+                </div>
+
+                <h5 class="fw-bold text-dark mb-3">
+                    {{ item.question.question }}
+                </h5>
+
+                <!-- Candidate Answer -->
+                <div class="p-3 bg-light rounded-3 mb-3">
+                    <small class="text-muted fw-bold d-block mb-1">YOUR ANSWER:</small>
+                    <p class="mb-0 text-dark" style="white-space: pre-wrap;">{{ item.user_answer }}</p>
+                </div>
+
+                <!-- AI Feedback -->
+                <div class="p-3 bg-primary-subtle bg-opacity-25 border border-primary-subtle rounded-3 mb-3">
+                    <small class="text-primary fw-bold d-block mb-1">🤖 AI COACH FEEDBACK:</small>
+                    <p class="mb-2 text-dark">{{ item.evaluation.feedback }}</p>
+
+                    {% if item.evaluation.covered_keywords %}
+                    <div class="d-flex flex-wrap gap-1 align-items-center">
+                        <small class="text-muted me-1">Concepts Mentioned:</small>
+                        {% for kw in item.evaluation.covered_keywords %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small">
+                                ✓ {{ kw }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Ideal Model Answer -->
+                <div class="p-3 bg-success-subtle bg-opacity-15 border border-success-subtle rounded-3">
+                    <small class="text-success fw-bold d-block mb-1">💡 IDEAL INTERVIEW ANSWER OUTLINE:</small>
+                    <p class="text-secondary small mb-0">{{ item.question.ideal_answer }}</p>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

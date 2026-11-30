@@ -26,6 +26,10 @@ urlpatterns = [
     path('students/',include('students.urls')),
     path('recruiters/',include('recruiters.urls')),
     path('resumes/',include('resumes.urls')),
+    path('ai/', include('ai_engine.urls')),
 ]
+
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATICFILES_DIRS[0])
+

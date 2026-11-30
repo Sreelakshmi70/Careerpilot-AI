@@ -13,6 +13,23 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 from pathlib import Path
 import os
 
+try:
+    from decouple import config, Csv
+except ImportError:
+    class Csv:
+        def __call__(self, value):
+            if isinstance(value, (list, tuple)):
+                return list(value)
+            return [x.strip() for x in str(value).split(',') if x.strip()]
+
+    def config(key, default=None, cast=None):
+        val = os.environ.get(key, default)
+        if cast == bool:
+            return str(val).lower() in ('true', '1', 'yes')
+        if callable(cast):
+            return cast(val)
+        return val
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -21,12 +38,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-y@eu%$-&n3gpa(@*@ga)z1s(8e6(60b%5@z0nt2w*2ulro-8*('
+SECRET_KEY = config('SECRET_KEY', default='django-insecure-y@eu%$-&n3gpa(@*@ga)z1s(8e6(60b%5@z0nt2w*2ulro-8*(')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = config('DEBUG', default=True, cast=bool)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default=['*'], cast=Csv())
+
 
 
 # Application definition
@@ -119,10 +137,15 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / 'static',]
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Email Configuration (Console Backend for Development / SMTP ready)
+EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='CareerPilot AI <noreply@careerpilot.ai>')

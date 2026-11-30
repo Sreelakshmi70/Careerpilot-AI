@@ -1,103 +1,155 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block extra_css %}
+{% block title %}Create Account | CareerPilot AI{% endblock %}
 
+{% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/auth.css' %}">
 {% endblock %}
 
 {% block content %}
+<div class="auth-page-wrapper">
+    <div class="modern-auth-card" style="max-width: 480px;">
 
-<div class="auth-wrapper">
-    <div class="auth-card">
-
-    <!-- Left form -->
-    <div class="auth-form">
-
-        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-            <div class="auth-logo text-dark mb-0">
-                <div class="logo-box text-primary">🚀</div>
-                <span>CareerPilot AI</span>
+        <!-- Header / Brand Icon -->
+        <div class="text-center mb-4">
+            <div class="brand-icon-box">
+                <img src="{% static 'image/logo.svg' %}" width="28" height="28" alt="CP">
             </div>
-
-            <div class="text-muted">
-                Already have an account?
-                <a href="{% url 'login' %}" class="fw-semibold text-decoration-none">Login</a>
-            </div>
+            <h1 class="auth-header-title">Create your account</h1>
+            <p class="auth-header-subtitle">Join CareerPilot to explore AI-matched jobs or hire top talent</p>
         </div>
 
-        <h2>Create account</h2>
-        <p class="subtitle">Create an account to get started with CareerPilot AI.</p>
-
-        <form method="post" class="d-grid gap-3">
+        <form method="POST" autocomplete="on">
             {% csrf_token %}
 
-            <div>
-                <label class="form-label fw-semibold">Username</label>
+            <!-- Role Selection Segmented Toggle -->
+            <div class="form-field-group mb-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Select your role</label>
+                <div class="role-segmented-toggle">
+                    <label class="role-option" onclick="selectRole('student')">
+                        <input type="radio" name="role_choice" value="student" checked id="role_radio_student">
+                        <div class="role-card-pill" id="pill_student">
+                            <span>🎓</span>
+                            <span>Candidate / Student</span>
+                        </div>
+                    </label>
+                    <label class="role-option" onclick="selectRole('recruiter')">
+                        <input type="radio" name="role_choice" value="recruiter" id="role_radio_recruiter">
+                        <div class="role-card-pill" id="pill_recruiter">
+                            <span>💼</span>
+                            <span>Recruiter / Employer</span>
+                        </div>
+                    </label>
+                </div>
+                <!-- Hidden Real Select Element for Django Form -->
+                <div style="display: none;">
+                    {{ form.role }}
+                </div>
+                {% if form.role.errors %}
+                    <div class="text-danger small mt-1">{{ form.role.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Username Field -->
+            <div class="form-field-group mb-3">
+                <label for="id_username" class="form-label small fw-semibold text-secondary mb-1">Username</label>
                 {{ form.username }}
+                {% if form.username.errors %}
+                    <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                {% endif %}
             </div>
 
-            <div>
-                <label class="form-label fw-semibold">Email address</label>
+            <!-- Email Field -->
+            <div class="form-field-group mb-3">
+                <label for="id_email" class="form-label small fw-semibold text-secondary mb-1">Email address</label>
                 {{ form.email }}
+                {% if form.email.errors %}
+                    <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                {% endif %}
             </div>
 
-            <div>
-                <label class="form-label fw-semibold">Account type</label>
-                {{ form.role }}
+            <!-- Password 1 Field -->
+            <div class="form-field-group mb-3">
+                <label for="id_password1" class="form-label small fw-semibold text-secondary mb-1">Password</label>
+                <div class="password-input-wrapper">
+                    {{ form.password1 }}
+                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('id_password1', this)">
+                        Show
+                    </button>
+                </div>
+                {% if form.password1.errors %}
+                    <div class="text-danger small mt-1">{{ form.password1.errors.0 }}</div>
+                {% endif %}
             </div>
 
-            <div>
-                <label class="form-label fw-semibold">Password</label>
-                {{ form.password1 }}
+            <!-- Password 2 Field (Confirm) -->
+            <div class="form-field-group mb-3">
+                <label for="id_password2" class="form-label small fw-semibold text-secondary mb-1">Confirm password</label>
+                <div class="password-input-wrapper">
+                    {{ form.password2 }}
+                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('id_password2', this)">
+                        Show
+                    </button>
+                </div>
+                {% if form.password2.errors %}
+                    <div class="text-danger small mt-1">{{ form.password2.errors.0 }}</div>
+                {% endif %}
             </div>
 
-            <div>
-                <label class="form-label fw-semibold">Confirm password</label>
-                {{ form.password2 }}
-            </div>
-
-            <button type="submit" class="register-btn w-100">
-                Create Account
+            <!-- Submit Button -->
+            <button type="submit" class="btn-primary-auth">
+                Create CareerPilot Account
             </button>
         </form>
 
-        <div class="divider">or continue with</div>
+        <!-- Footer Link -->
+        <div class="auth-footer-nav">
+            Already have an account? 
+            <a href="{% url 'login' %}">Sign in</a>
+        </div>
 
-        <div class="d-grid gap-3">
-            <button type="button" class="social-btn w-100">
-                Continue with Google
-            </button>
-
-            <button type="button" class="social-btn w-100">
-                Continue with GitHub
-            </button>
+        <!-- Trust Badge -->
+        <div class="trust-badge-footer">
+            <span>🔒 Secure AI Career Platform</span>
         </div>
 
     </div>
-
-    <!-- Right gradient panel -->
-    <div class="auth-sidebar">
-        <a href="{% url 'home' %}" class="text-white-50 text-decoration-none small mb-5">← back home</a>
-
-        <h1>Register.</h1>
-
-        <p>
-            Build ATS-friendly resumes, get AI-powered career roadmaps,
-            practice mock interviews, and connect with recruiters from one platform.
-        </p>
-
-        <div class="feature-chips">
-            <span>ATS Resume</span>
-            <span>AI Roadmap</span>
-            <span>Mock Interview</span>
-            <span>Job Matching</span>
-        </div>
-    </div>
-
 </div>
 
+<script>
+function selectRole(roleVal) {
+    const roleSelect = document.getElementById('id_role');
+    if (roleSelect) {
+        roleSelect.value = roleVal;
+    }
+    const radioStudent = document.getElementById('role_radio_student');
+    const radioRecruiter = document.getElementById('role_radio_recruiter');
 
-</div>
+    if (roleVal === 'student') {
+        if (radioStudent) radioStudent.checked = true;
+    } else {
+        if (radioRecruiter) radioRecruiter.checked = true;
+    }
+}
 
-{% endblock %}
+document.addEventListener('DOMContentLoaded', function() {
+    const roleSelect = document.getElementById('id_role');
+    if (roleSelect && roleSelect.value) {
+        selectRole(roleSelect.value);
+    }
+});
+
+function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+    } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+    }
+}
+</script>
+{% endblock content %}

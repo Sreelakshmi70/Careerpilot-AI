@@ -26,10 +26,7 @@ class Job(models.Model):
     ('5+ Years', '5+ Years'),
 ]
 
-    recruiter = models.ForeignKey(
-        RecruiterProfile,
-        on_delete=models.CASCADE,
-        related_name='jobs'
+    recruiter = models.ForeignKey(RecruiterProfile,on_delete=models.CASCADE,related_name='jobs'
     )
  
     title = models.CharField(max_length=200)

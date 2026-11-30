@@ -1,109 +1,206 @@
 {% extends 'base.html' %}
 
-{% block title %}AI Career Analysis{% endblock %}
+{% block title %}AI Resume & ATS Career Analysis - CareerPilot{% endblock %}
 
 {% block content %}
-
 <div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
- <div class="card border-0 shadow-lg rounded-4 p-4">
+    <!-- Top Action / Back Link -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a href="{% url 'resume_list' %}" class="text-decoration-none text-muted fw-semibold">
+                &larr; Back to My Resumes
+            </a>
+            <h2 class="fw-bold mt-2 mb-0">⚡ AI ATS Resume Intelligence</h2>
+            {% if resume %}
+                <p class="text-muted small">Analyzing: <span class="fw-bold text-dark">{{ resume.title }}</span></p>
+            {% endif %}
+        </div>
+        <div>
+            {% if resume %}
+                <a href="{% url 'analyze_resume_detail' resume.id %}?reanalyze=true" class="btn btn-outline-primary rounded-pill px-3 shadow-sm">
+                    🔄 Re-analyze Resume
+                </a>
+            {% endif %}
+        </div>
+    </div>
 
-            <div class="text-center mb-4">
-                <h2 class="fw-bold">🤖 AI Career Analysis</h2>
-                <p class="text-muted">
-                    Your resume has been analyzed across multiple industries and career domains.
-                </p>
-            </div>
+    <div class="row g-4">
+        <!-- Left Column: ATS Score & Diagnostics -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100">
+                <span class="badge bg-light text-primary border border-primary-subtle px-3 py-2 rounded-pill mx-auto mb-3">
+                    ATS COMPATIBILITY RATING
+                </span>
 
-            <!-- ATS Score -->
-            <div class="text-center mb-4">
+                <!-- Circular / Score Gauge -->
+                <div class="py-2">
+                    {% if result.score >= 75 %}
+                        <div class="display-1 fw-bold text-success">{{ result.score }}<span class="fs-4 text-muted">/100</span></div>
+                        <span class="badge bg-success-subtle text-success fs-6 px-3 py-1 rounded-pill">Excellent Match</span>
+                    {% elif result.score >= 50 %}
+                        <div class="display-1 fw-bold text-warning">{{ result.score }}<span class="fs-4 text-muted">/100</span></div>
+                        <span class="badge bg-warning-subtle text-warning fs-6 px-3 py-1 rounded-pill">Good Potential</span>
+                    {% else %}
+                        <div class="display-1 fw-bold text-danger">{{ result.score }}<span class="fs-4 text-muted">/100</span></div>
+                        <span class="badge bg-danger-subtle text-danger fs-6 px-3 py-1 rounded-pill">Needs Improvement</span>
+                    {% endif %}
+                </div>
 
-                {% if result.score >= 75 %}
-                    <div class="display-2 fw-bold text-success">{{ result.score }}%</div>
-                {% elif result.score >= 50 %}
-                    <div class="display-2 fw-bold text-warning">{{ result.score }}%</div>
-                {% else %}
-                    <div class="display-2 fw-bold text-danger">{{ result.score }}%</div>
-                {% endif %}
+                <hr class="my-4 text-muted">
 
-                <p class="text-muted mb-3">ATS Compatibility Score</p>
+                <!-- Score Breakdown -->
+                <h6 class="fw-bold text-start mb-3">📊 ATS Scoring Breakdown</h6>
 
-                <div class="progress rounded-pill" style="height: 12px;">
-                    <div class="progress-bar {% if result.score >= 75 %}bg-success{% elif result.score >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
-                         role="progressbar"
-                         style="width: {{ result.score }}%;">
+                <div class="mb-3 text-start">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Role Skill Alignment</span>
+                        <span class="fw-bold">{{ result.breakdown.skills }}/45 pts</span>
+                    </div>
+                    <div class="progress rounded-pill" style="height: 8px;">
+                        <div class="progress-bar bg-primary" style="width: {% widthratio result.breakdown.skills 45 100 %}%;"></div>
                     </div>
                 </div>
 
-            </div>
+                <div class="mb-3 text-start">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Standard Sections Found</span>
+                        <span class="fw-bold">{{ result.breakdown.sections }}/20 pts</span>
+                    </div>
+                    <div class="progress rounded-pill" style="height: 8px;">
+                        <div class="progress-bar bg-info" style="width: {% widthratio result.breakdown.sections 20 100 %}%;"></div>
+                    </div>
+                </div>
 
-            <!-- Predicted Role -->
-            <div class="mb-4">
-                <h5 class="fw-bold">🎯 Predicted Career Role</h5>
-                <span class="badge bg-success fs-6 px-4 py-2 rounded-pill">
-                    {{ result.role }}
-                </span>
-            </div>
+                <div class="mb-3 text-start">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Action Verbs & Impact</span>
+                        <span class="fw-bold">{{ result.breakdown.impact }}/25 pts</span>
+                    </div>
+                    <div class="progress rounded-pill" style="height: 8px;">
+                        <div class="progress-bar bg-success" style="width: {% widthratio result.breakdown.impact 25 100 %}%;"></div>
+                    </div>
+                </div>
 
-            <!-- Alternative Roles -->
-            <div class="mt-3 mb-4">
-                <h6 class="fw-bold">🔥 Also suitable for</h6>
-                <div class="d-flex flex-wrap gap-2">
-                    {% for role, score in result.role_scores.items %}
-                        {% if score > 0 and role != result.role %}
-                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-2">
-                                {{ role }} ({{ score }})
-                            </span>
-                        {% endif %}
-                    {% endfor %}
+                <div class="mb-3 text-start">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Contact & Online Profiles</span>
+                        <span class="fw-bold">{{ result.breakdown.contact }}/10 pts</span>
+                    </div>
+                    <div class="progress rounded-pill" style="height: 8px;">
+                        <div class="progress-bar bg-secondary" style="width: {% widthratio result.breakdown.contact 10 100 %}%;"></div>
+                    </div>
+                </div>
+
+                <!-- Career Role Badge -->
+                <div class="mt-4 p-3 bg-light rounded-3 text-start">
+                    <small class="text-muted d-block">Predicted Career Specialization</small>
+                    <span class="fw-bold fs-5 text-dark">🎯 {{ result.role }}</span>
                 </div>
             </div>
-
-            <!-- Matched Skills -->
-            <div class="mb-4">
-                <h5 class="fw-bold">✅ Matched Skills</h5>
-                <div class="d-flex flex-wrap gap-2">
-                    {% for skill in result.matched %}
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
-                            {{ skill }}
-                        </span>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- Missing Skills -->
-            <div class="mb-4">
-                <h5 class="fw-bold">⚠️ Suggested Skills to Improve</h5>
-                <div class="d-flex flex-wrap gap-2">
-                    {% for skill in result.missing %}
-                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2">
-                            {{ skill }}
-                        </span>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- AI Suggestion -->
-            <div class="alert alert-info rounded-4">
-                <strong>💡 AI Suggestion:</strong>
-                Improve your resume by adding projects, certifications, or experience related to
-                <strong>{{ result.missing|join:", " }}</strong>.
-            </div>
-
-            <!-- Button -->
-            <div class="text-center mt-4">
-                <a href="{% url 'upload_resume' %}" class="btn btn-primary rounded-pill px-4">
-                    Analyze Another Resume
-                </a>
-            </div>
-
         </div>
 
+        <!-- Right Column: Insights, Strengths, Weaknesses, Actions -->
+        <div class="col-lg-7">
+            <div class="d-flex flex-column gap-4">
+
+                <!-- Actionable AI Recommendations -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 border-start border-4 border-primary">
+                    <h5 class="fw-bold mb-2">💡 AI Executive Advice</h5>
+                    <p class="text-secondary mb-0 leading-relaxed">
+                        {{ result.recommendations }}
+                    </p>
+                </div>
+
+                <!-- Strengths & Weaknesses Matrix -->
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-success-subtle bg-opacity-25 border border-success-subtle">
+                            <h6 class="fw-bold text-success mb-3">✅ Key Strengths</h6>
+                            <ul class="list-unstyled mb-0 small">
+                                {% for item in result.strengths %}
+                                    <li class="mb-2 d-flex align-items-start">
+                                        <span class="me-2 text-success">✔</span>
+                                        <span>{{ item }}</span>
+                                    </li>
+                                {% empty %}
+                                    <li class="text-muted">No specific strengths identified.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-warning-subtle bg-opacity-25 border border-warning-subtle">
+                            <h6 class="fw-bold text-warning-emphasis mb-3">⚠️ Areas to Improve</h6>
+                            <ul class="list-unstyled mb-0 small">
+                                {% for item in result.weaknesses %}
+                                    <li class="mb-2 d-flex align-items-start">
+                                        <span class="me-2 text-warning-emphasis">⚠</span>
+                                        <span>{{ item }}</span>
+                                    </li>
+                                {% empty %}
+                                    <li class="text-muted">No major flaws detected!</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skill Analysis -->
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">🛠️ Skill Alignment Breakdown</h5>
+
+                    <h6 class="small text-muted fw-bold mb-2">FOUND SKILLS ({{ result.matched|length }})</h6>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        {% for skill in result.matched %}
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                                {{ skill|title }}
+                            </span>
+                        {% empty %}
+                            <span class="text-muted small">No technical skills detected yet.</span>
+                        {% endfor %}
+                    </div>
+
+                    <h6 class="small text-muted fw-bold mb-2">RECOMMENDED IN-DEMAND SKILLS FOR {{ result.role|upper }}</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for skill in result.missing %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill">
+                                + {{ skill|title }}
+                            </span>
+                        {% empty %}
+                            <span class="text-success small fw-bold">Great job! All core skills present.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Alternative Roles -->
+                {% if result.role_scores %}
+                <div class="card border-0 shadow-sm rounded-4 p-3">
+                    <h6 class="fw-bold mb-2 small text-muted">OTHER MATCHING ROLES</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for role_name, score in result.role_scores.items %}
+                            {% if score > 0 and role_name != result.role %}
+                                <span class="badge bg-light text-dark border px-3 py-2 rounded-pill small">
+                                    {{ role_name }} <span class="badge bg-secondary ms-1">{{ score }}</span>
+                                </span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Call to action -->
+                <div class="d-flex gap-2 justify-content-end">
+                    <a href="{% url 'upload_resume' %}" class="btn btn-outline-secondary rounded-pill px-4">
+                        Upload Another
+                    </a>
+                    <a href="{% url 'job_list' %}" class="btn btn-primary rounded-pill px-4">
+                        Find Matching Jobs &rarr;
+                    </a>
+                </div>
+
+            </div>
+        </div>
     </div>
 </div>
-
-
-</div>
-
 {% endblock %}

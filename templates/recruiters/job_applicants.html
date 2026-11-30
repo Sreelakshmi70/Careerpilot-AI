@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ranked Applicants - {{ job.title }} | CareerPilot ATS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Breadcrumb & Job Header -->
+    <div class="mb-4">
+        <a href="{% url 'recruiter_dashboard' %}" class="text-decoration-none text-muted small fw-bold">
+            &larr; Back to Recruiter Dashboard
+        </a>
+        <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+            <div>
+                <h2 class="fw-bold mb-1">🎯 Candidate Ranking & Screening</h2>
+                <h5 class="text-secondary mb-0">Role: <strong class="text-dark">{{ job.title }}</strong> &bull; 📍 {{ job.location }} ({{ job.job_type }})</h5>
+            </div>
+            <div class="d-flex gap-2">
+                <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">
+                    {{ total_count }} Applicant{{ total_count|pluralize }}
+                </span>
+                <span class="badge bg-success fs-6 px-3 py-2 rounded-pill">
+                    {{ shortlisted_count }} Shortlisted
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Required Skills Banner -->
+    <div class="card border-0 bg-light rounded-4 p-3 mb-4 shadow-sm">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <small class="text-muted fw-bold d-block">JOB REQUIRED SKILLS CRITERIA</small>
+                <div class="fw-semibold text-dark">{{ job.skills|default:"General qualifications specified in job description" }}</div>
+            </div>
+            <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                <small class="text-muted">Target Experience: <strong>{{ job.experience }}</strong></small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="d-flex gap-2 mb-4 overflow-auto pb-2">
+        <a href="?status=all" class="btn btn-sm {% if status_filter == 'all' %}btn-dark{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            All Candidates
+        </a>
+        <a href="?status=shortlisted" class="btn btn-sm {% if status_filter == 'shortlisted' %}btn-success{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            Shortlisted ⭐
+        </a>
+        <a href="?status=interview" class="btn btn-sm {% if status_filter == 'interview' %}btn-warning text-dark{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            Interview Scheduled 📅
+        </a>
+        <a href="?status=applied" class="btn btn-sm {% if status_filter == 'applied' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            New Applied
+        </a>
+        <a href="?status=rejected" class="btn btn-sm {% if status_filter == 'rejected' %}btn-danger{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            Rejected
+        </a>
+    </div>
+
+    <!-- Candidates Ranked List -->
+    {% if applications %}
+        <div class="row g-4">
+            {% for app in applications %}
+            <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-4 p-4 position-relative border-start border-5 {% if forloop.counter == 1 %}border-success{% elif app.match_score >= 70 %}border-primary{% else %}border-secondary{% endif %}">
+                    <div class="row align-items-center g-3">
+                        
+                        <!-- Rank & Applicant Info -->
+                        <div class="col-lg-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="text-center">
+                                    {% if forloop.counter == 1 and status_filter == 'all' %}
+                                        <div class="badge bg-warning text-dark rounded-circle p-2 fs-6 shadow-sm" title="Top Ranked Candidate">
+                                            👑 #1
+                                        </div>
+                                    {% else %}
+                                        <div class="badge bg-light text-dark border rounded-circle p-2 fs-6">
+                                            #{{ forloop.counter }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-1">{{ app.student.get_full_name|default:app.student.username }}</h5>
+                                    <p class="text-muted small mb-1">{{ app.student.email }}</p>
+                                    <small class="text-muted">Applied: {{ app.applied_at|date:"M d, Y" }}</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Match Score & Skills -->
+                        <div class="col-lg-5">
+                            <div class="mb-2 d-flex align-items-center gap-2">
+                                <span class="fw-bold small">AI Fit Score:</span>
+                                {% if app.match_score >= 75 %}
+                                    <span class="badge bg-success-subtle text-success border border-success fs-6 rounded-pill px-3 py-1">
+                                        ⚡ {{ app.match_score }}% Strong Match
+                                    </span>
+                                {% elif app.match_score >= 50 %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning fs-6 rounded-pill px-3 py-1">
+                                        ⚖️ {{ app.match_score }}% Moderate Match
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger fs-6 rounded-pill px-3 py-1">
+                                        ⚠️ {{ app.match_score }}% Low Match
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            {% if app.ai_summary %}
+                                <p class="text-secondary small mb-2 fst-italic">
+                                    "{{ app.ai_summary }}"
+                                </p>
+                            {% endif %}
+
+                            <!-- Matched Skills -->
+                            {% if app.matched_skills %}
+                            <div class="d-flex flex-wrap gap-1 align-items-center">
+                                <small class="text-muted me-1">Matched:</small>
+                                {% for skill in app.matched_skills %}
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill small">
+                                        ✓ {{ skill }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Actions & Status Update -->
+                        <div class="col-lg-3 text-lg-end">
+                            <div class="d-flex flex-column gap-2">
+                                {% if app.latest_resume %}
+                                    <a href="{{ app.latest_resume.resume_file.url }}" target="_blank" class="btn btn-outline-dark btn-sm rounded-pill">
+                                        📄 View Full Resume
+                                    </a>
+                                {% else %}
+                                    <button class="btn btn-outline-secondary btn-sm rounded-pill" disabled>No Resume File</button>
+                                {% endif %}
+
+                                <!-- Status Dropdown Form -->
+                                <form action="{% url 'update_application_status' app.id %}" method="POST" class="d-flex gap-1 justify-content-lg-end">
+                                    {% csrf_token %}
+                                    <select name="status" class="form-select form-select-sm rounded-pill" style="max-width: 170px;" onchange="this.form.submit()">
+                                        <option value="applied" {% if app.status == 'applied' %}selected{% endif %}>Applied</option>
+                                        <option value="screening" {% if app.status == 'screening' %}selected{% endif %}>Under Review</option>
+                                        <option value="interview" {% if app.status == 'interview' %}selected{% endif %}>Interview</option>
+                                        <option value="shortlisted" {% if app.status == 'shortlisted' %}selected{% endif %}>⭐ Shortlisted</option>
+                                        <option value="hired" {% if app.status == 'hired' %}selected{% endif %}>🎉 Hired</option>
+                                        <option value="rejected" {% if app.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                                    </select>
+                                </form>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm rounded-4 text-center py-5">
+            <div class="fs-1 mb-2">📬</div>
+            <h5 class="fw-bold">No candidates found for this view</h5>
+            <p class="text-muted">Once candidates apply with their resumes, they will automatically be scored and ranked here.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
