@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from .forms import RegisterForm
+from .models import CustomUser
 
 def register_view(request):
     if request.user.is_authenticated:
@@ -11,7 +12,18 @@ def register_view(request):
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
-            messages.success(request, '🎉 Account created successfully! Please sign in with your credentials.')
+            if user.role == 'recruiter':
+                from recruiters.models import RecruiterProfile
+                company_name = form.cleaned_data.get('company_name') or f"{user.username.capitalize()} Technologies"
+                RecruiterProfile.objects.get_or_create(
+                    user=user,
+                    defaults={
+                        'company_name': company_name,
+                        'company_location': 'Not Set',
+                        'designation': 'Recruiter / Hiring Manager'
+                    }
+                )
+            messages.success(request, 'Account created successfully! Please sign in with your credentials.')
             return redirect('login')
         else:
             for field, errors in form.errors.items():
@@ -23,22 +35,36 @@ def register_view(request):
     return render(request, 'accounts/register.html', {'form': form})
 
 
+def _redirect_by_role(user):
+    """Redirect authenticated user to their role-specific dashboard."""
+    if user.role == 'student':
+        return redirect('student_dashboard')
+    if user.role == 'recruiter':
+        return redirect('recruiter_dashboard')
+    if user.role == 'admin' or user.is_superuser or user.is_staff:
+        return redirect('admin_dashboard')
+    return redirect('home')
+
+
 def login_view(request):
     if request.user.is_authenticated:
-        if request.user.role == 'student':
-            return redirect('student_dashboard')
-        elif request.user.role == 'recruiter':
-            return redirect('recruiter_dashboard')
-        return redirect('home')
+        return _redirect_by_role(request.user)
 
     if request.method == 'POST':
-        email = request.POST.get('email', '').strip()
-        password = request.POST.get('password', '').strip()
+        identifier = request.POST.get('email', '').strip()
+        password = request.POST.get('password', '')
+
+        # Resolve user case-insensitively by email first, then username
+        matched_user = (
+            CustomUser.objects.filter(email__iexact=identifier).first()
+            or CustomUser.objects.filter(username__iexact=identifier).first()
+        )
+        auth_email = matched_user.email if matched_user else identifier
 
         # CustomUser uses email as USERNAME_FIELD
-        user = authenticate(request, username=email, password=password)
+        user = authenticate(request, username=auth_email, password=password)
         if user is None:
-            user = authenticate(request, email=email, password=password)
+            user = authenticate(request, email=auth_email, password=password)
 
         if user is not None:
             login(request, user)
@@ -53,13 +79,10 @@ def login_view(request):
             if next_url:
                 return redirect(next_url)
 
-            if user.role == 'student':
-                return redirect('student_dashboard')
-            elif user.role == 'recruiter':
-                return redirect('recruiter_dashboard')
-            return redirect('home')
+            return _redirect_by_role(user)
         else:
-            messages.error(request, 'Invalid email or password. Please verify your credentials and try again.')
+            messages.error(request, 'Invalid email/username or password. Please verify your credentials and try again.')
+            return render(request, 'accounts/login.html', {'email_value': identifier})
 
     return render(request, 'accounts/login.html')
 

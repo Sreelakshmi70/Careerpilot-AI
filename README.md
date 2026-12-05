@@ -4,7 +4,7 @@
 [![Python](https://img.shields.io/badge/Python-3.13-blue.svg)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-6.0.7-092E20.svg)](https://www.djangoproject.com/)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3.svg)](https://getbootstrap.com/)
-[![Tests](https://img.shields.io/badge/Tests-28%20Passed-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/Tests-44%20Passed-brightgreen.svg)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)]()
 
 **CareerPilot AI** is a comprehensive, production-ready web platform that bridges the gap between job-seeking candidates and talent recruiters. Featuring an intelligent rule-based ATS resume parser, automated job-match scoring, role-specific mock interview simulations, and role-based recruitment tracking, CareerPilot AI empowers candidates to elevate their career trajectory while streamlining hiring for employers.
@@ -62,7 +62,7 @@
 | **Frontend UI** | HTML5, CSS3, Bootstrap 5.3, Custom SaaS Theme (`auth.css`, `base.css`) |
 | **Parsing & AI Engine** | `pdfplumber`, `pdfminer.six`, `pypdfium2`, Regex Heuristics, Skill Taxonomies |
 | **Database** | SQLite (Default / Development), PostgreSQL-ready |
-| **Testing** | Django TestCase & Client (28 Passing Automated Tests) |
+| **Testing** | Django TestCase & Client (44 Passing Automated Tests) |
 
 ---
 
@@ -71,15 +71,17 @@
 ```
 careerpilot/
 ├── config/
-│   ├── accounts/             # CustomUser model, RBAC decorators, authentication views
+│   ├── accounts/             # CustomUser model, RBAC decorators, clean email backend, auth views
 │   ├── recruiters/           # Recruiter profiles, job postings, candidate ranking ATS
 │   ├── students/             # Student profiles, job discovery, application workflow
 │   ├── resumes/              # PDF resume upload, validation, and storage
-│   ├── ai_engine/            # ATS parser, role prediction, mock interviews, roadmap
+│   ├── ai_engine/            # Modular ATS services, skill taxonomies, mock interviews, roadmap
+│   │   ├── data/             # Skill categories, role taxonomies, interview question banks
+│   │   └── services/         # ATS analyzer and mock interview evaluation services
 │   ├── jobs/                 # JobApplication model tracking AI match scores
-│   ├── dashboard/            # Role-routed home dashboard
+│   ├── dashboard/            # Role-routed home & platform admin dashboard
 │   ├── templates/            # Bootstrap 5.3 UI templates
-│   ├── static/               # CSS stylesheets, JavaScript, and SVG assets
+│   ├── static/               # CSS stylesheets, interactive JS, and SVG assets
 │   ├── manage.py             # Django management entrypoint
 │   ├── requirements.txt      # Project dependencies
 │   ├── .env.example          # Sample environment variables
@@ -147,12 +149,12 @@ CareerPilot AI includes a comprehensive test suite covering authentication, RBAC
 
 Run all test suites with:
 ```bash
-python manage.py test accounts ai_engine recruiters students resumes
+python manage.py test accounts ai_engine recruiters students resumes dashboard jobs
 ```
 
-All **28 tests** should pass cleanly:
+All **44 tests** should pass cleanly:
 ```
-Ran 28 tests in ~15s
+Ran 44 tests in ~24s
 OK
 ```
 

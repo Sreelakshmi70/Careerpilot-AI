@@ -18,12 +18,12 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div>
-        <h2 class="fw-bold mb-1">👋 Welcome back, {{ user.username }}!</h2>
+        <h2 class="fw-bold mb-1">Welcome back, {{ user.username }}!</h2>
         <p class="text-muted mb-0">Here's your career overview</p>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'upload_resume' %}" class="btn btn-primary rounded-pill px-4">📄 Upload Resume</a>
-        <a href="{% url 'job_list' %}" class="btn btn-outline-primary rounded-pill px-4">🔍 Browse Jobs</a>
+        <a href="{% url 'upload_resume' %}" class="btn btn-primary rounded-pill px-4"><i class="bi bi-file-earmark-arrow-up me-1"></i>Upload Resume</a>
+        <a href="{% url 'job_list' %}" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-search me-1"></i>Browse Jobs</a>
       </div>
     </div>
 
@@ -45,7 +45,7 @@
         <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
           <p class="text-muted mb-2">AI Analysis</p>
           <h2 class="fw-bold text-info mb-0">
-            {% if latest_resume %}✅{% else %}—{% endif %}
+            {% if latest_resume %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}—{% endif %}
           </h2>
         </div>
       </div>
@@ -61,19 +61,19 @@
     <div class="row g-4">
       <div class="col-md-6">
         <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-          <h5 class="fw-bold mb-3">🚀 Quick Actions</h5>
+          <h5 class="fw-bold mb-3">Quick Actions</h5>
           <div class="d-grid gap-2">
-            <a href="{% url 'resume_list' %}" class="btn btn-outline-primary rounded-3 text-start">📂 My Resumes</a>
-            <a href="{% url 'resume_analysis' %}" class="btn btn-outline-info rounded-3 text-start">⚡ AI ATS Analysis</a>
-            <a href="{% url 'start_mock_interview' %}" class="btn btn-outline-warning text-dark rounded-3 text-start">🎙️ AI Mock Interview Prep</a>
-            <a href="{% url 'career_roadmap' %}" class="btn btn-outline-success rounded-3 text-start">🗺️ Skill-Gap Learning Roadmap</a>
-            <a href="{% url 'applied_jobs' %}" class="btn btn-outline-secondary rounded-3 text-start">📋 My Applications</a>
+            <a href="{% url 'resume_list' %}" class="btn btn-outline-primary rounded-3 text-start"><i class="bi bi-folder2-open me-2"></i>My Resumes</a>
+            <a href="{% url 'resume_analysis' %}" class="btn btn-outline-info rounded-3 text-start"><i class="bi bi-bar-chart-line me-2"></i>AI ATS Analysis</a>
+            <a href="{% url 'start_mock_interview' %}" class="btn btn-outline-warning text-dark rounded-3 text-start"><i class="bi bi-mic me-2"></i>AI Mock Interview Prep</a>
+            <a href="{% url 'career_roadmap' %}" class="btn btn-outline-success rounded-3 text-start"><i class="bi bi-signpost-split me-2"></i>Skill-Gap Learning Roadmap</a>
+            <a href="{% url 'applied_jobs' %}" class="btn btn-outline-secondary rounded-3 text-start"><i class="bi bi-clipboard-check me-2"></i>My Applications</a>
           </div>
         </div>
       </div>
       <div class="col-md-6">
         <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-          <h5 class="fw-bold mb-3">📌 Latest Resume</h5>
+          <h5 class="fw-bold mb-3">Latest Resume</h5>
           {% if latest_resume %}
             <p class="fw-semibold mb-1">{{ latest_resume.title }}</p>
             <p class="text-muted small mb-3">Uploaded: {{ latest_resume.uploaded_at|date:"d M Y" }}</p>
@@ -94,7 +94,7 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div>
-        <h2 class="fw-bold mb-1">👋 Welcome, {{ user.username }}!</h2>
+        <h2 class="fw-bold mb-1">Welcome, {{ user.username }}!</h2>
         <p class="text-muted mb-0">Manage your job postings</p>
       </div>
       <a href="{% url 'post_job' %}" class="btn btn-primary rounded-pill px-4">+ Post a Job</a>
@@ -116,7 +116,7 @@
     </div>
 
     <div class="card border-0 shadow-sm rounded-4 p-4">
-      <h5 class="fw-bold mb-3">🔧 Quick Actions</h5>
+      <h5 class="fw-bold mb-3">Quick Actions</h5>
       <div class="d-flex flex-wrap gap-3">
         <a href="{% url 'recruiter_dashboard' %}" class="btn btn-outline-primary rounded-pill px-4">View Dashboard</a>
         <a href="{% url 'post_job' %}" class="btn btn-primary rounded-pill px-4">Post New Job</a>
@@ -126,19 +126,48 @@
   </div>
 
   {% else %}
-  {# Admin or other roles #}
-  <div class="container py-5 text-center">
-    <h2 class="fw-bold">Welcome, {{ user.username }}!</h2>
-    <a href="/admin/" class="btn btn-primary rounded-pill px-5 mt-3">Go to Admin Panel</a>
+  {# Admin or Staff overview #}
+  <div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h2 class="fw-bold mb-1">Welcome, {{ user.username }}!</h2>
+        <p class="text-muted mb-0">Platform Administration & System Overview</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-primary rounded-pill px-4"><i class="bi bi-shield-check me-1"></i>Open Admin Dashboard</a>
+        <a href="/admin/" class="btn btn-outline-dark rounded-pill px-4"><i class="bi bi-gear me-1"></i>Django Admin</a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <p class="text-muted mb-2">Total Registered Users</p>
+          <h2 class="fw-bold text-primary mb-0">{{ total_users|default:"0" }}</h2>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <p class="text-muted mb-2">Total Job Postings</p>
+          <h2 class="fw-bold text-success mb-0">{{ total_jobs|default:"0" }}</h2>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <p class="text-muted mb-2">Total Job Applications</p>
+          <h2 class="fw-bold text-info mb-0">{{ total_applications|default:"0" }}</h2>
+        </div>
+      </div>
+    </div>
   </div>
   {% endif %}
 
 {% else %}
 
   {# ===== LANDING PAGE (not logged in) ===== #}
-  <div class="container">
-    <section class="hero-panel mb-5">
-      <div class="row align-items-center g-5">
+  <div class="container my-3 my-md-4">
+    <section class="hero-panel mb-4 mb-md-5">
+      <div class="row align-items-center g-4 g-lg-5">
         <div class="col-lg-7">
           <div class="hero-chip mb-3">
             <span>AI-powered career growth platform</span>
@@ -148,31 +177,42 @@
             Create ATS-friendly resumes, analyze skills, get personalized career roadmaps,
             prepare for interviews, and connect with recruiters — all in one place.
           </p>
-          <div class="d-flex flex-wrap gap-3">
+          <div class="d-flex flex-column flex-sm-row flex-wrap gap-3">
             <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-4 py-3 rounded-pill">Get Started Free</a>
             <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-4 py-3 rounded-pill">I already have an account</a>
           </div>
         </div>
 
         <div class="col-lg-5">
-          <div class="card border-0 bg-white text-dark p-4 rounded-4 shadow">
+          <div class="card border-0 bg-white text-dark p-4 rounded-4 shadow-lg">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h5 class="fw-bold mb-0">Resume Match</h5>
-              <span class="badge bg-success rounded-pill px-3 py-2">82% Match</span>
+              <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem;">Interactive AI Preview</small>
+                <h5 class="fw-bold mb-0" id="previewRoleTitle">Python Developer</h5>
+              </div>
+              <span class="badge bg-success rounded-pill px-3 py-2" id="previewMatchBadge">88% Match</span>
             </div>
+
+            <!-- Interactive Role Switcher Pills -->
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 preview-role-btn" data-role="python">Python Dev</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 preview-role-btn" data-role="frontend">Frontend Dev</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 preview-role-btn" data-role="data">Data Analyst</button>
+            </div>
+
             <div class="mb-3">
               <div class="d-flex justify-content-between small text-muted">
-                <span>ATS Compatibility</span><span>82%</span>
+                <span>ATS Compatibility</span><span class="fw-bold text-dark" id="previewPctText">88%</span>
               </div>
               <div class="progress mt-2" style="height:10px;">
-                <div class="progress-bar bg-primary" style="width:82%;"></div>
+                <div class="progress-bar bg-primary" id="previewProgressBar" style="width:88%; transition: width 0.45s ease;"></div>
               </div>
             </div>
-            <div class="d-flex flex-wrap gap-2">
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Python</span>
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Django</span>
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">REST API</span>
-              <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Docker</span>
+            <div class="d-flex flex-wrap gap-2" id="previewSkillBadges">
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle skill-chip">Python</span>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle skill-chip">Django</span>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle skill-chip">REST API</span>
+              <span class="badge bg-danger-subtle text-danger border border-danger-subtle skill-chip">+ Docker</span>
             </div>
           </div>
         </div>
@@ -181,31 +221,96 @@
 
     <section class="row g-4 mb-5">
       <div class="col-md-6 col-xl-3">
-        <div class="stat-card">
-          <p class="text-muted mb-2">Active learners</p>
-          <div class="stat-value text-primary">12k+</div>
+        <div class="stat-card interactive-card">
+          <div class="text-primary fs-4 mb-2"><i class="bi bi-file-earmark-check"></i></div>
+          <h6 class="fw-bold mb-1">ATS Resume Analyzer</h6>
+          <p class="text-muted small mb-0">Instant PDF parsing, contact verification, section audit, and score out of 100.</p>
         </div>
       </div>
       <div class="col-md-6 col-xl-3">
-        <div class="stat-card">
-          <p class="text-muted mb-2">Resume analyses</p>
-          <div class="stat-value text-success">48k+</div>
+        <div class="stat-card interactive-card">
+          <div class="text-success fs-4 mb-2"><i class="bi bi-briefcase"></i></div>
+          <h6 class="fw-bold mb-1">Smart Job Matching</h6>
+          <p class="text-muted small mb-0">Filter roles by skill or location and apply with real-time AI compatibility scoring.</p>
         </div>
       </div>
       <div class="col-md-6 col-xl-3">
-        <div class="stat-card">
-          <p class="text-muted mb-2">Recruiters onboard</p>
-          <div class="stat-value text-info">850+</div>
+        <div class="stat-card interactive-card">
+          <div class="text-info fs-4 mb-2"><i class="bi bi-mic"></i></div>
+          <h6 class="fw-bold mb-1">AI Mock Interviews</h6>
+          <p class="text-muted small mb-0">Role-tailored technical questions with instant concept evaluation and ideal outlines.</p>
         </div>
       </div>
       <div class="col-md-6 col-xl-3">
-        <div class="stat-card">
-          <p class="text-muted mb-2">Interview success</p>
-          <div class="stat-value text-warning">74%</div>
+        <div class="stat-card interactive-card">
+          <div class="text-warning fs-4 mb-2"><i class="bi bi-signpost-split"></i></div>
+          <h6 class="fw-bold mb-1">4-Week Skill Roadmap</h6>
+          <p class="text-muted small mb-0">Turn missing resume keywords into structured weekly learning sprints and projects.</p>
         </div>
       </div>
     </section>
   </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const roleData = {
+          python: {
+              title: 'Python Developer',
+              score: 88,
+              matched: ['Python', 'Django', 'REST API', 'PostgreSQL'],
+              missing: ['Docker']
+          },
+          frontend: {
+              title: 'Frontend Developer',
+              score: 79,
+              matched: ['HTML5', 'CSS3', 'JavaScript', 'React'],
+              missing: ['TypeScript']
+          },
+          data: {
+              title: 'Data Analyst',
+              score: 74,
+              matched: ['Python', 'SQL', 'Excel', 'Pandas'],
+              missing: ['Power BI']
+          }
+      };
+
+      const buttons = document.querySelectorAll('.preview-role-btn');
+      const titleEl = document.getElementById('previewRoleTitle');
+      const badgeEl = document.getElementById('previewMatchBadge');
+      const pctEl = document.getElementById('previewPctText');
+      const barEl = document.getElementById('previewProgressBar');
+      const skillsEl = document.getElementById('previewSkillBadges');
+
+      buttons.forEach(function(btn) {
+          btn.addEventListener('click', function() {
+              const key = btn.dataset.role;
+              const data = roleData[key];
+              if (!data) return;
+
+              buttons.forEach(b => {
+                  b.classList.remove('btn-primary');
+                  b.classList.add('btn-outline-secondary');
+              });
+              btn.classList.remove('btn-outline-secondary');
+              btn.classList.add('btn-primary');
+
+              titleEl.textContent = data.title;
+              badgeEl.textContent = data.score + '% Match';
+              pctEl.textContent = data.score + '%';
+              barEl.style.width = data.score + '%';
+
+              let html = '';
+              data.matched.forEach(s => {
+                  html += `<span class="badge bg-primary-subtle text-primary border border-primary-subtle skill-chip">${s}</span> `;
+              });
+              data.missing.forEach(s => {
+                  html += `<span class="badge bg-danger-subtle text-danger border border-danger-subtle skill-chip">+ ${s}</span>`;
+              });
+              skillsEl.innerHTML = html;
+          });
+      });
+  });
+  </script>
 
 {% endif %}
 

@@ -1,3 +1,4 @@
+import re
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.utils import timezone
@@ -57,6 +58,19 @@ def start_mock_interview(request):
     })
 
 
+def _validate_interview_answer(answer_text):
+    """Ensure mock interview answers contain meaningful text rather than 1-char or spam input."""
+    cleaned = (answer_text or "").strip()
+    words = [w for w in re.findall(r'[a-zA-Z0-9_+#.-]+', cleaned) if any(c.isalnum() for c in w)]
+    unique_chars = set(cleaned.lower().replace(' ', ''))
+
+    if not cleaned:
+        return "Please enter an answer for this question."
+    if len(cleaned) < 10 or len(words) < 3 or len(unique_chars) < 3:
+        return "Please write a meaningful answer (at least 10 characters and 3 words)."
+    return None
+
+
 @student_required
 def take_mock_interview(request, session_id):
     session = get_object_or_404(MockInterviewSession, id=session_id, user=request.user)
@@ -64,17 +78,40 @@ def take_mock_interview(request, session_id):
     if session.is_completed:
         return redirect('interview_report', session_id=session.id)
 
+    question_items = []
+
     if request.method == 'POST':
         user_answers = {}
         evaluations = {}
         scores = []
+        has_errors = False
 
         for q in session.questions:
             q_id = q['id']
             answer_text = request.POST.get(f"answer_{q_id}", "").strip()
             user_answers[q_id] = answer_text
+            error = _validate_interview_answer(answer_text)
+            if error:
+                has_errors = True
+            question_items.append({
+                'question': q,
+                'answer': answer_text,
+                'error': error,
+            })
 
-            evaluation = evaluate_interview_answer(q, answer_text)
+        if has_errors:
+            messages.error(
+                request,
+                "Please provide meaningful answers (at least 10 characters and 3 words) for every question before submitting."
+            )
+            return render(request, 'ai_engine/interview_session.html', {
+                'session': session,
+                'question_items': question_items,
+            })
+
+        for q in session.questions:
+            q_id = q['id']
+            evaluation = evaluate_interview_answer(q, user_answers[q_id])
             evaluations[q_id] = evaluation
             scores.append(evaluation['score'])
 
@@ -90,8 +127,16 @@ def take_mock_interview(request, session_id):
         messages.success(request, f"Mock Interview completed! Your Score: {overall_score}/100")
         return redirect('interview_report', session_id=session.id)
 
+    for q in session.questions:
+        question_items.append({
+            'question': q,
+            'answer': '',
+            'error': None,
+        })
+
     return render(request, 'ai_engine/interview_session.html', {
-        'session': session
+        'session': session,
+        'question_items': question_items,
     })
 
 

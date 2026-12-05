@@ -8,16 +8,30 @@
     <div class="row justify-content-center">
         <div class="col-lg-9">
             <!-- Header Banner -->
-            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div>
                     <span class="badge bg-primary rounded-pill px-3 py-1 mb-2">LIVE SESSION</span>
-                    <h2 class="fw-bold mb-0">🎙️ {{ session.role }} Mock Interview</h2>
-                    <p class="text-muted small mb-0">Answer all questions thoroughly to receive an accurate AI performance breakdown.</p>
+                    <h2 class="fw-bold mb-0">{{ session.role }} Mock Interview</h2>
+                    <p class="text-muted small mb-0">Answer all questions thoroughly (minimum 10 characters &amp; 3 words each) for an accurate AI evaluation.</p>
                 </div>
-                <div class="text-end">
+                <div class="d-flex align-items-center gap-2">
                     <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fs-6">
-                        4 Questions
+                        <i class="bi bi-clock me-1 text-primary"></i><span id="interviewTimer">00:00</span>
                     </span>
+                    <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fs-6" id="readyCountBadge">
+                        0 / {{ session.questions|length }} Ready
+                    </span>
+                </div>
+            </div>
+
+            <!-- Overall Live Completion Progress -->
+            <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+                <div class="d-flex justify-content-between small fw-semibold text-secondary mb-1">
+                    <span>Session Completion Progress</span>
+                    <span id="overallPctText">0%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-success" id="overallProgressBar" style="width: 0%; transition: width 0.3s ease;"></div>
                 </div>
             </div>
 
@@ -25,47 +39,124 @@
             <form method="POST">
                 {% csrf_token %}
 
-                {% for q in session.questions %}
-                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="badge bg-light text-primary border border-primary-subtle rounded-pill px-3 py-1 fw-bold">
-                            Question {{ forloop.counter }} of {{ session.questions|length }}
-                        </span>
-                        <span class="badge bg-secondary-subtle text-secondary border rounded-pill px-3 py-1 small">
-                            {{ q.category }}
+                {% for item in question_items %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 interactive-card {% if item.error %}border border-danger{% endif %}" id="qcard_{{ item.question.id }}">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-light text-primary border border-primary-subtle rounded-pill px-3 py-1 fw-bold">
+                                Question {{ forloop.counter }} of {{ question_items|length }}
+                            </span>
+                            <span class="badge bg-secondary-subtle text-secondary border rounded-pill px-3 py-1 small">
+                                {{ item.question.category }}
+                            </span>
+                        </div>
+                        <span class="badge bg-light text-muted border rounded-pill px-3 py-1 small" id="status_{{ item.question.id }}">
+                            Pending
                         </span>
                     </div>
 
                     <h5 class="fw-bold text-dark mb-3">
-                        {{ q.question }}
+                        {{ item.question.question }}
                     </h5>
 
                     <div class="mb-2">
                         <textarea
-                            name="answer_{{ q.id }}"
-                            class="form-control rounded-3 p-3"
+                            name="answer_{{ item.question.id }}"
+                            id="answer_{{ item.question.id }}"
+                            class="form-control rounded-3 p-3 interview-answer-box {% if item.error %}is-invalid{% endif %}"
                             rows="5"
-                            placeholder="Type your structured answer here. Include relevant architectural mechanisms, design decisions, and real-world project examples..."
-                            required></textarea>
+                            minlength="10"
+                            data-counter-id="counter_{{ item.question.id }}"
+                            data-status-id="status_{{ item.question.id }}"
+                            placeholder="Type your structured answer here (at least 10 characters and 3 words). Include relevant mechanisms, design decisions, and real-world examples..."
+                            required>{{ item.answer }}</textarea>
+                        {% if item.error %}
+                            <div class="invalid-feedback d-block fw-semibold mt-1">
+                                {{ item.error }}
+                            </div>
+                        {% endif %}
                     </div>
 
-                    <div class="text-muted small d-flex justify-content-between">
-                        <span>💡 Tip: Mention key technical concepts, tools, and trade-offs.</span>
+                    <div class="text-muted small d-flex justify-content-between flex-wrap gap-2">
+                        <span>Tip: Mention key technical concepts, tools, and trade-offs.</span>
+                        <span id="counter_{{ item.question.id }}" class="fw-semibold">0 chars · 0 words</span>
                     </div>
                 </div>
                 {% endfor %}
 
                 <!-- Submit Button -->
-                <div class="d-flex justify-content-between align-items-center mt-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
                     <a href="{% url 'start_mock_interview' %}" class="btn btn-outline-secondary rounded-pill px-4" onclick="return confirm('Exit this session? Your answers will not be saved.')">
                         Cancel Session
                     </a>
-                    <button type="submit" class="btn btn-success btn-lg rounded-pill px-5 shadow-sm fw-bold">
-                        ⚡ Submit & Get AI Evaluation &rarr;
+                    <button type="submit" class="btn btn-success btn-lg rounded-pill px-5 shadow-sm fw-bold" data-loading-text="Evaluating Answers...">
+                        Submit &amp; Get AI Evaluation &rarr;
                     </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Live elapsed timer
+    let secondsElapsed = 0;
+    const timerEl = document.getElementById('interviewTimer');
+    setInterval(function() {
+        secondsElapsed++;
+        const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+        const secs = String(secondsElapsed % 60).padStart(2, '0');
+        if (timerEl) timerEl.textContent = `${mins}:${secs}`;
+    }, 1000);
+
+    const boxes = document.querySelectorAll('.interview-answer-box');
+    const totalQuestions = boxes.length;
+    const readyBadge = document.getElementById('readyCountBadge');
+    const overallBar = document.getElementById('overallProgressBar');
+    const overallPct = document.getElementById('overallPctText');
+
+    function isBoxReady(textarea) {
+        const text = textarea.value.trim();
+        const chars = text.length;
+        const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+        const uniqueChars = new Set(text.toLowerCase().replace(/\s+/g, '')).size;
+        return { ready: chars >= 10 && words >= 3 && uniqueChars >= 3, chars, words };
+    }
+
+    function refreshAll() {
+        let readyCount = 0;
+        boxes.forEach(function(box) {
+            const state = isBoxReady(box);
+            const counterEl = document.getElementById(box.dataset.counterId);
+            const statusEl = document.getElementById(box.dataset.statusId);
+
+            if (counterEl) {
+                counterEl.textContent = `${state.chars} chars · ${state.words} words`;
+                counterEl.className = state.ready ? 'fw-semibold text-success' : 'fw-semibold text-muted';
+            }
+            if (statusEl) {
+                if (state.ready) {
+                    statusEl.className = 'badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 small';
+                    statusEl.innerHTML = '<i class="bi bi-check2 me-1"></i>Ready';
+                } else {
+                    statusEl.className = 'badge bg-light text-muted border rounded-pill px-3 py-1 small';
+                    statusEl.textContent = 'Pending';
+                }
+            }
+            if (state.ready) readyCount++;
+        });
+
+        const pct = totalQuestions > 0 ? Math.round((readyCount / totalQuestions) * 100) : 0;
+        if (readyBadge) readyBadge.textContent = `${readyCount} / ${totalQuestions} Ready`;
+        if (overallBar) overallBar.style.width = `${pct}%`;
+        if (overallPct) overallPct.textContent = `${pct}%`;
+    }
+
+    boxes.forEach(function(box) {
+        box.addEventListener('input', refreshAll);
+    });
+    refreshAll();
+});
+</script>
 {% endblock %}

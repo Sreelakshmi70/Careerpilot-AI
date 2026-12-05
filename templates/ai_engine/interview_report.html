@@ -9,7 +9,7 @@
         <div class="col-lg-10">
 
             <!-- Back navigation -->
-            <div class="mb-4 d-flex justify-content-between align-items-center">
+            <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <a href="{% url 'start_mock_interview' %}" class="text-decoration-none text-muted fw-bold">
                     &larr; Back to Interview Portal
                 </a>
@@ -28,39 +28,39 @@
 
                 {% if session.overall_score >= 75 %}
                     <span class="badge bg-success-subtle text-success fs-6 px-4 py-2 rounded-pill mx-auto mb-3">
-                        🎉 Interview Ready - Strong Performance!
+                        Interview Ready - Strong Performance
                     </span>
                     <p class="text-secondary max-w-500 mx-auto">
                         Your technical explanations demonstrated sound conceptual grasp and clear articulation. Keep practicing to maintain this momentum!
                     </p>
                 {% elif session.overall_score >= 50 %}
                     <span class="badge bg-warning-subtle text-warning-emphasis fs-6 px-4 py-2 rounded-pill mx-auto mb-3">
-                        ⚖️ Competent Foundation - Room for Polish
+                        Competent Foundation - Room for Polish
                     </span>
                     <p class="text-secondary max-w-500 mx-auto">
                         You addressed the questions with good context, but missed a few in-depth architectural keywords. Review the model answers below.
                     </p>
                 {% else %}
                     <span class="badge bg-danger-subtle text-danger fs-6 px-4 py-2 rounded-pill mx-auto mb-3">
-                        ⚠️ Needs Further Technical Deep-Dive
+                        Needs Further Technical Deep-Dive
                     </span>
                     <p class="text-secondary max-w-500 mx-auto">
                         Focus on expanding your answers with more technical vocabulary, concrete project details, and standard framework mechanisms.
                     </p>
                 {% endif %}
 
-                <div class="d-flex justify-content-center gap-2 mt-3">
+                <div class="d-flex justify-content-center flex-wrap gap-2 mt-3">
                     <a href="{% url 'start_mock_interview' %}" class="btn btn-primary rounded-pill px-4">
-                        🔄 Practice Another Role
+                        <i class="bi bi-arrow-clockwise me-1"></i>Practice Another Role
                     </a>
                     <a href="{% url 'career_roadmap' %}" class="btn btn-outline-secondary rounded-pill px-4">
-                        🗺️ View Learning Roadmap
+                        <i class="bi bi-signpost-split me-1"></i>View Learning Roadmap
                     </a>
                 </div>
             </div>
 
             <!-- Detailed Question Breakdown -->
-            <h4 class="fw-bold mb-4">📝 Detailed Question Evaluations</h4>
+            <h4 class="fw-bold mb-4">Detailed Question Evaluations</h4>
 
             {% for item in reviewed_questions %}
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
@@ -85,7 +85,7 @@
 
                 <!-- AI Feedback -->
                 <div class="p-3 bg-primary-subtle bg-opacity-25 border border-primary-subtle rounded-3 mb-3">
-                    <small class="text-primary fw-bold d-block mb-1">🤖 AI COACH FEEDBACK:</small>
+                    <small class="text-primary fw-bold d-block mb-1">AI COACH FEEDBACK:</small>
                     <p class="mb-2 text-dark">{{ item.evaluation.feedback }}</p>
 
                     {% if item.evaluation.covered_keywords %}
@@ -100,10 +100,23 @@
                     {% endif %}
                 </div>
 
-                <!-- Ideal Model Answer -->
-                <div class="p-3 bg-success-subtle bg-opacity-15 border border-success-subtle rounded-3">
-                    <small class="text-success fw-bold d-block mb-1">💡 IDEAL INTERVIEW ANSWER OUTLINE:</small>
-                    <p class="text-secondary small mb-0">{{ item.question.ideal_answer }}</p>
+                <!-- Ideal Model Answer (Interactive Collapse) -->
+                <div>
+                    <button
+                        class="btn btn-sm btn-outline-success rounded-pill px-3 mb-2"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#idealAnswer{{ forloop.counter }}"
+                        aria-expanded="false"
+                    >
+                        <i class="bi bi-eye me-1"></i>Toggle Ideal Answer Outline
+                    </button>
+                    <div class="collapse" id="idealAnswer{{ forloop.counter }}">
+                        <div class="p-3 bg-success-subtle bg-opacity-15 border border-success-subtle rounded-3">
+                            <small class="text-success fw-bold d-block mb-1">IDEAL INTERVIEW ANSWER OUTLINE:</small>
+                            <p class="text-secondary small mb-0">{{ item.question.ideal_answer }}</p>
+                        </div>
+                    </div>
                 </div>
             </div>
             {% endfor %}

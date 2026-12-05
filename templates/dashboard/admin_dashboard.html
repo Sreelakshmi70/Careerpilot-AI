@@ -1,0 +1,522 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard | CareerPilot AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Platform Admin Dashboard</h2>
+            <p class="text-muted mb-0">Monitor platform growth, moderate users &amp; jobs, and inspect AI analytics</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary rounded-pill px-3">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            </a>
+            <a href="/admin/" class="btn btn-dark rounded-pill px-4">
+                <i class="bi bi-gear me-1"></i>Django System Admin
+            </a>
+        </div>
+    </div>
+
+    <!-- Top KPI Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-muted small fw-bold text-uppercase">Total Users</span>
+                    <i class="bi bi-people fs-4 text-primary"></i>
+                </div>
+                <h2 class="fw-bold text-primary mb-2">{{ total_users }}</h2>
+                <div class="d-flex flex-wrap gap-1 small">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ student_count }} Students</span>
+                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">{{ recruiter_count }} Recruiters</span>
+                    <span class="badge bg-dark-subtle text-dark border">{{ admin_count }} Admins</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-muted small fw-bold text-uppercase">Job Postings</span>
+                    <i class="bi bi-briefcase fs-4 text-success"></i>
+                </div>
+                <h2 class="fw-bold text-success mb-2">{{ total_jobs }}</h2>
+                <div class="d-flex flex-wrap gap-1 small">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">{{ active_jobs }} Active</span>
+                    <span class="badge bg-secondary-subtle text-secondary border">{{ inactive_jobs }} Closed</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-muted small fw-bold text-uppercase">Applications</span>
+                    <i class="bi bi-clipboard-check fs-4 text-info"></i>
+                </div>
+                <h2 class="fw-bold text-info-emphasis mb-2">{{ total_applications }}</h2>
+                <div class="d-flex flex-wrap gap-1 small">
+                    <span class="badge bg-warning-subtle text-warning-emphasis border">{{ shortlisted_applications }} Shortlisted</span>
+                    <span class="badge bg-success-subtle text-success border">{{ hired_applications }} Hired</span>
+                    <span class="badge bg-light text-dark border">Avg Match: {{ avg_match_score }}%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-muted small fw-bold text-uppercase">AI &amp; Resumes</span>
+                    <i class="bi bi-cpu fs-4 text-dark"></i>
+                </div>
+                <h2 class="fw-bold text-dark mb-2">{{ total_resumes }} <span class="fs-6 fw-normal text-muted">Resumes</span></h2>
+                <div class="d-flex flex-wrap gap-1 small">
+                    <span class="badge bg-primary-subtle text-primary border">{{ total_analyses }} ATS Scans</span>
+                    <span class="badge bg-info-subtle text-info-emphasis border">{{ total_interviews }} Interviews</span>
+                    <span class="badge bg-light text-dark border">Avg ATS: {{ avg_ats_score }}%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-pills mb-4 gap-2 bg-white p-2 rounded-4 shadow-sm border" id="adminTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-4 {% if active_tab == 'overview' or not active_tab %}active{% endif %}" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview-pane" type="button" role="tab">
+                <i class="bi bi-grid me-1"></i>Overview
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-4 {% if active_tab == 'users' %}active{% endif %}" id="users-tab" data-bs-toggle="tab" data-bs-target="#users-pane" type="button" role="tab">
+                <i class="bi bi-people me-1"></i>Users ({{ users_list|length }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-4 {% if active_tab == 'jobs' %}active{% endif %}" id="jobs-tab" data-bs-toggle="tab" data-bs-target="#jobs-pane" type="button" role="tab">
+                <i class="bi bi-briefcase me-1"></i>Jobs ({{ jobs_list|length }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-4 {% if active_tab == 'applications' %}active{% endif %}" id="applications-tab" data-bs-toggle="tab" data-bs-target="#applications-pane" type="button" role="tab">
+                <i class="bi bi-clipboard-check me-1"></i>Applications
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-4 {% if active_tab == 'ai' %}active{% endif %}" id="ai-tab" data-bs-toggle="tab" data-bs-target="#ai-pane" type="button" role="tab">
+                <i class="bi bi-bar-chart-line me-1"></i>AI Analytics
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="adminTabsContent">
+
+        <!-- 1. OVERVIEW PANE -->
+        <div class="tab-pane fade {% if active_tab == 'overview' or not active_tab %}show active{% endif %}" id="overview-pane" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                        <h5 class="fw-bold mb-3">Top Predicted Candidate Roles</h5>
+                        {% if top_predicted_roles %}
+                            <div class="d-flex flex-column gap-3">
+                                {% for item in top_predicted_roles %}
+                                <div>
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span class="fw-semibold">{{ item.predicted_role }}</span>
+                                        <span class="text-muted">{{ item.total }} resume{{ item.total|pluralize }}</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-primary" style="width: {% widthratio item.total total_analyses|default:1 100 %}%;"></div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted mb-0">No resume analyses recorded yet.</p>
+                        {% endif %}
+
+                        <hr class="my-4">
+                        <h6 class="fw-bold mb-2">Platform Health Summary</h6>
+                        <ul class="list-unstyled small text-secondary mb-0 d-flex flex-column gap-2">
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Active User Accounts: <strong>{{ active_users_count }}</strong> / {{ total_users }}</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Average ATS Resume Score: <strong>{{ avg_ats_score }}%</strong></li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Average Job Match Score: <strong>{{ avg_match_score }}%</strong></li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Completed Mock Interviews: <strong>{{ total_interviews }}</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0">Recent Job Applications</h5>
+                            <span class="badge bg-light text-dark border">Latest 5</span>
+                        </div>
+                        {% if recent_applications %}
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Candidate</th>
+                                            <th>Job Role</th>
+                                            <th>AI Match</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for app in recent_applications|slice:":5" %}
+                                        <tr>
+                                            <td class="small">{{ app.student.email }}</td>
+                                            <td class="small fw-semibold">{{ app.job.title }}</td>
+                                            <td>
+                                                <span class="badge {% if app.match_score >= 70 %}bg-success{% elif app.match_score >= 45 %}bg-warning text-dark{% else %}bg-secondary{% endif %} rounded-pill">
+                                                    {{ app.match_score }}%
+                                                </span>
+                                            </td>
+                                            <td><span class="badge bg-light text-dark border small">{{ app.get_status_display }}</span></td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted mb-0">No job applications submitted yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. USERS MANAGEMENT PANE -->
+        <div class="tab-pane fade {% if active_tab == 'users' %}show active{% endif %}" id="users-pane" role="tabpanel">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                <div class="card-header bg-white border-0 p-4 pb-3">
+                    <form method="GET" class="row g-2 align-items-center">
+                        <input type="hidden" name="tab" value="users">
+                        <div class="col-md-5">
+                            <input type="text" name="user_q" value="{{ user_q }}" class="form-control" placeholder="Search by username or email...">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="role" class="form-select">
+                                <option value="all" {% if role_filter == 'all' %}selected{% endif %}>All Roles</option>
+                                <option value="student" {% if role_filter == 'student' %}selected{% endif %}>Student</option>
+                                <option value="recruiter" {% if role_filter == 'recruiter' %}selected{% endif %}>Recruiter</option>
+                                <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin / Staff</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">Filter Users</button>
+                            {% if user_q or role_filter != 'all' %}
+                                <a href="{% url 'admin_dashboard' %}?tab=users" class="btn btn-outline-secondary rounded-pill px-3">Clear</a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">User</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users_list %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-semibold">{{ u.username }}
+                                        {% if u.id == request.user.id %}
+                                            <span class="badge bg-primary-subtle text-primary border ms-1">You</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if u.is_superuser %}
+                                        <small class="text-danger fw-semibold">Superuser</small>
+                                    {% endif %}
+                                </td>
+                                <td class="small">{{ u.email }}</td>
+                                <td>
+                                    {% if u.id != request.user.id %}
+                                    <form method="POST" action="{% url 'admin_update_user_role' u.id %}" class="d-flex align-items-center gap-1">
+                                        {% csrf_token %}
+                                        <select name="role" class="form-select form-select-sm" style="width: 120px;">
+                                            {% for val, label in role_choices %}
+                                                <option value="{{ val }}" {% if u.role == val %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-2">Save</button>
+                                    </form>
+                                    {% else %}
+                                        <span class="badge bg-dark rounded-pill">{{ u.role|default:"Admin"|title }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if u.is_active %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ u.date_joined|date:"d M Y" }}</td>
+                                <td class="text-end pe-4">
+                                    {% if u.id != request.user.id %}
+                                    <form method="POST" action="{% url 'admin_toggle_user_status' u.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        {% if u.is_active %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Deactivate</button>
+                                        {% else %}
+                                            <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-3">Activate</button>
+                                        {% endif %}
+                                    </form>
+                                    {% else %}
+                                        <span class="text-muted small">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">No users found matching your filters.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. JOBS MODERATION PANE -->
+        <div class="tab-pane fade {% if active_tab == 'jobs' %}show active{% endif %}" id="jobs-pane" role="tabpanel">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                <div class="card-header bg-white border-0 p-4 pb-3">
+                    <form method="GET" class="row g-2 align-items-center">
+                        <input type="hidden" name="tab" value="jobs">
+                        <div class="col-md-6">
+                            <input type="text" name="job_q" value="{{ job_q }}" class="form-control" placeholder="Search by job title, company, or location...">
+                        </div>
+                        <div class="col-md-6 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">Search Jobs</button>
+                            {% if job_q %}
+                                <a href="{% url 'admin_dashboard' %}?tab=jobs" class="btn btn-outline-secondary rounded-pill px-3">Clear</a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Job Title</th>
+                                <th>Company</th>
+                                <th>Location &amp; Type</th>
+                                <th>Applicants</th>
+                                <th>Status</th>
+                                <th>Deadline</th>
+                                <th class="text-end pe-4">Moderation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in jobs_list %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-semibold">{{ job.title }}</div>
+                                    <small class="text-muted">{{ job.experience }}</small>
+                                </td>
+                                <td class="small">{{ job.recruiter.company_name }}</td>
+                                <td class="small">
+                                    <div>{{ job.location }}</div>
+                                    <span class="badge bg-light text-dark border">{{ job.job_type }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary-subtle text-primary border rounded-pill">{{ job.applicant_count }}</span>
+                                </td>
+                                <td>
+                                    {% if job.is_active %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border rounded-pill">Closed</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ job.deadline|date:"d M Y" }}</td>
+                                <td class="text-end pe-4">
+                                    <div class="d-inline-flex gap-1">
+                                        <form method="POST" action="{% url 'admin_toggle_job_status' job.id %}">
+                                            {% csrf_token %}
+                                            {% if job.is_active %}
+                                                <button type="submit" class="btn btn-sm btn-outline-warning text-dark rounded-pill px-3">Close</button>
+                                            {% else %}
+                                                <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-3">Reopen</button>
+                                            {% endif %}
+                                        </form>
+                                        <form method="POST" action="{% url 'admin_delete_job' job.id %}" onsubmit="return confirm('Delete this job posting permanently?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">No jobs found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. APPLICATIONS PANE -->
+        <div class="tab-pane fade {% if active_tab == 'applications' %}show active{% endif %}" id="applications-pane" role="tabpanel">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                <div class="card-header bg-white border-0 py-3 px-4">
+                    <h5 class="fw-bold mb-0">Recent Platform Applications (Latest 30)</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Candidate</th>
+                                <th>Job Title</th>
+                                <th>Company</th>
+                                <th>AI Match Score</th>
+                                <th>Status</th>
+                                <th class="pe-4">Applied Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in recent_applications %}
+                            <tr>
+                                <td class="ps-4 small">{{ app.student.email }}</td>
+                                <td class="fw-semibold small">{{ app.job.title }}</td>
+                                <td class="small text-muted">{{ app.job.recruiter.company_name }}</td>
+                                <td>
+                                    <span class="badge {% if app.match_score >= 70 %}bg-success{% elif app.match_score >= 45 %}bg-warning text-dark{% else %}bg-secondary{% endif %} rounded-pill">
+                                        {{ app.match_score }}%
+                                    </span>
+                                </td>
+                                <td><span class="badge bg-light text-dark border small">{{ app.get_status_display }}</span></td>
+                                <td class="pe-4 small text-muted">{{ app.applied_at|date:"d M Y, H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">No applications found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. AI ANALYTICS PANE -->
+        <div class="tab-pane fade {% if active_tab == 'ai' %}show active{% endif %}" id="ai-pane" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white h-100">
+                        <div class="card-header bg-white border-0 py-3 px-4">
+                            <h5 class="fw-bold mb-0">Recent Resume ATS Scans</h5>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">User</th>
+                                        <th>Predicted Role</th>
+                                        <th class="pe-4">ATS Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in recent_analyses %}
+                                    <tr>
+                                        <td class="ps-4 small">{{ item.resume.user.email }}</td>
+                                        <td class="small fw-semibold">{{ item.predicted_role }}</td>
+                                        <td class="pe-4">
+                                            <span class="badge {% if item.ats_score >= 70 %}bg-success{% elif item.ats_score >= 45 %}bg-warning text-dark{% else %}bg-secondary{% endif %} rounded-pill">
+                                                {{ item.ats_score }}%
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="3" class="text-center py-4 text-muted">No ATS analyses found yet.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white h-100">
+                        <div class="card-header bg-white border-0 py-3 px-4">
+                            <h5 class="fw-bold mb-0">Recent AI Mock Interviews</h5>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">User</th>
+                                        <th>Target Role</th>
+                                        <th>Score</th>
+                                        <th class="pe-4">State</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for session in recent_interviews %}
+                                    <tr>
+                                        <td class="ps-4 small">{{ session.user.email }}</td>
+                                        <td class="small fw-semibold">{{ session.role }}</td>
+                                        <td><span class="badge bg-primary rounded-pill">{{ session.overall_score }}%</span></td>
+                                        <td class="pe-4 small">
+                                            {% if session.is_completed %}
+                                                <span class="text-success fw-semibold">Completed</span>
+                                            {% else %}
+                                                <span class="text-muted">In Progress</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-muted">No mock interviews taken yet.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tabButtons = document.querySelectorAll('#adminTabs button[data-bs-toggle="tab"]');
+    tabButtons.forEach(function(btn) {
+        btn.addEventListener('shown.bs.tab', function(event) {
+            const targetId = event.target.id.replace('-tab', '');
+            const url = new URL(window.location);
+            url.searchParams.set('tab', targetId);
+            window.history.replaceState({}, '', url);
+        });
+    });
+});
+</script>
+{% endblock %}

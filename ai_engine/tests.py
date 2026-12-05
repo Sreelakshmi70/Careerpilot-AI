@@ -89,3 +89,103 @@ class AIEngineTests(TestCase):
         )
         self.assertEqual(session.overall_score, 80)
 
+    def test_single_character_and_spam_answer_scoring(self):
+        from ai_engine.utils import get_mock_questions_for_role, evaluate_interview_answer
+        questions = get_mock_questions_for_role('Python Developer')
+
+        single_char_eval = evaluate_interview_answer(questions[0], "a")
+        self.assertEqual(single_char_eval['score'], 0)
+
+        empty_eval = evaluate_interview_answer(questions[0], "   ")
+        self.assertEqual(empty_eval['score'], 0)
+
+        spam_eval = evaluate_interview_answer(questions[0], "aaaaaaaaaaaaaaa")
+        self.assertEqual(spam_eval['score'], 0)
+
+        short_eval = evaluate_interview_answer(questions[0], "lazy query")
+        self.assertEqual(short_eval['score'], 10)
+
+    def test_wrong_and_irrelevant_answers_get_zero(self):
+        from ai_engine.utils import get_mock_questions_for_role, evaluate_interview_answer
+        questions = get_mock_questions_for_role('Python Developer')
+
+        irrelevant_long = evaluate_interview_answer(
+            questions[0],
+            "I really enjoy playing cricket and watching movies during the weekend with all my friends."
+        )
+        self.assertEqual(irrelevant_long['score'], 0)
+        self.assertEqual(irrelevant_long['covered_keywords'], [])
+
+        refusal = evaluate_interview_answer(
+            questions[0],
+            "I don't know the exact answer for this question yet."
+        )
+        self.assertEqual(refusal['score'], 0)
+
+        wrong_short = evaluate_interview_answer(questions[0], "hello world test")
+        self.assertEqual(wrong_short['score'], 0)
+
+    def test_take_mock_interview_rejects_single_character_submission(self):
+        from django.urls import reverse
+        from ai_engine.utils import get_mock_questions_for_role
+        from ai_engine.models import MockInterviewSession
+
+        student = CustomUser.objects.create_user(
+            username='interview_student',
+            email='interview@test.com',
+            password='Password123!',
+            role='student'
+        )
+        questions = get_mock_questions_for_role('Python Developer')
+        session = MockInterviewSession.objects.create(
+            user=student,
+            role='Python Developer',
+            questions=questions,
+            is_completed=False
+        )
+
+        self.client.login(email='interview@test.com', password='Password123!')
+        post_data = {f"answer_{q['id']}": "a" for q in questions}
+        post_data["answer_q1"] = "Django querysets are lazy and use select_related for SQL joins."
+
+        response = self.client.post(reverse('take_mock_interview', args=[session.id]), post_data)
+        self.assertEqual(response.status_code, 200)
+        session.refresh_from_db()
+        self.assertFalse(session.is_completed)
+        self.assertContains(response, "Please write a meaningful answer")
+        # Valid answer for q1 should be preserved in the re-rendered form
+        self.assertContains(response, "Django querysets are lazy")
+
+    def test_take_mock_interview_accepts_valid_answers(self):
+        from django.urls import reverse
+        from ai_engine.utils import get_mock_questions_for_role
+        from ai_engine.models import MockInterviewSession
+
+        student = CustomUser.objects.create_user(
+            username='interview_student2',
+            email='interview2@test.com',
+            password='Password123!',
+            role='student'
+        )
+        questions = get_mock_questions_for_role('Python Developer')
+        session = MockInterviewSession.objects.create(
+            user=student,
+            role='Python Developer',
+            questions=questions,
+            is_completed=False
+        )
+
+        self.client.login(email='interview2@test.com', password='Password123!')
+        post_data = {
+            'answer_q1': 'Django querysets use lazy evaluation and database joins with select_related for foreign key performance.',
+            'answer_q2': 'In DRF APIs we use JWT authentication, role permission classes, serializers for validation, and throttling.',
+            'answer_q3': 'The Python GIL limits threads for CPU work, so we use multiprocessing or asyncio for concurrency.',
+            'answer_q4': 'I used logs to debug a database bottleneck, optimized queries, and resolved it with measurable metrics.',
+        }
+
+        response = self.client.post(reverse('take_mock_interview', args=[session.id]), post_data)
+        self.assertRedirects(response, reverse('interview_report', args=[session.id]))
+        session.refresh_from_db()
+        self.assertTrue(session.is_completed)
+        self.assertGreaterEqual(session.overall_score, 60)
+

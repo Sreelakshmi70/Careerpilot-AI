@@ -60,6 +60,13 @@ body {
     background-color: rgba(255, 255, 255, 0.08);
 }
 
+.navbar .nav-link.active-nav-pill {
+    color: #ffffff !important;
+    background: rgba(99, 102, 241, 0.25);
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    font-weight: 600;
+}
+
 /* ==========================================================
    CARDS & FORMS
 ========================================================== */
@@ -127,35 +134,191 @@ body {
     border-radius: 12px;
     border: none;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    animation: cpSlideDown 0.25s ease-out;
+}
+
+/* Interactive utility styles */
+.interactive-card {
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.interactive-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, 0.09) !important;
+    border-color: rgba(79, 70, 229, 0.25) !important;
+}
+
+.skill-chip {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    cursor: default;
+}
+
+.skill-chip:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+}
+
+.fade-in-up {
+    animation: cpFadeInUp 0.35s ease-out both;
+}
+
+@keyframes cpFadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes cpSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Footer styling */
+.footer-section {
+    background-color: #0f172a;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+
+.footer-link {
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    font-size: 0.88rem;
+    transition: color 0.15s ease;
+}
+
+.footer-link:hover {
+    color: #ffffff;
 }
 
 /* ==========================================================
-   RESPONSIVE MEDIA QUERIES
+   RESPONSIVE MEDIA QUERIES (Phone, Tablet, Laptop, Mac)
 ========================================================== */
+
+/* Large Mac / Desktop (>= 1400px) */
+@media (min-width: 1400px) {
+    .container {
+        max-width: 1280px;
+    }
+}
+
+/* Laptop & Small Desktop (992px - 1199.98px) */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .navbar {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    .navbar .nav-link {
+        font-size: 0.82rem;
+        padding: 0.42rem 0.55rem !important;
+        white-space: nowrap;
+    }
+
+    .navbar-user-label {
+        display: none;
+    }
+}
+
+/* Tablet & Below (<= 991.98px) */
 @media (max-width: 991.98px) {
     .navbar .navbar-collapse {
         background-color: #1e293b;
-        padding: 18px;
+        padding: 16px;
         border-radius: 14px;
         margin-top: 12px;
         border: 1px solid rgba(255, 255, 255, 0.1);
     }
+
+    .navbar .navbar-collapse .nav-link {
+        padding: 0.65rem 0.85rem !important;
+        margin-bottom: 4px;
+    }
+
+    .navbar .navbar-collapse > div {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .py-5 {
+        padding-top: 2rem !important;
+        padding-bottom: 2rem !important;
+    }
 }
 
+/* Mobile Phone (<= 575.98px) */
 @media (max-width: 575.98px) {
+    html, body {
+        overflow-x: hidden;
+    }
+
     .container {
-        padding-left: 16px !important;
-        padding-right: 16px !important;
+        padding-left: 14px !important;
+        padding-right: 14px !important;
     }
 
-    .card {
+    .card:not(.overflow-hidden) {
         border-radius: 14px !important;
-        padding: 22px 18px !important;
     }
 
-    .form-control,
-    .form-select {
-        height: 44px;
-        font-size: 16px; /* Avoids iOS auto-zoom */
+    .card.p-5,
+    .card.p-md-5 {
+        padding: 20px 16px !important;
+    }
+
+    input.form-control,
+    select.form-select {
+        min-height: 44px;
+        font-size: 16px; /* Prevents iOS Safari auto-zoom */
+    }
+
+    textarea.form-control {
+        height: auto !important;
+        min-height: 110px;
+        font-size: 16px;
+    }
+
+    .btn-lg {
+        padding: 0.7rem 1.25rem !important;
+        font-size: 1rem !important;
+    }
+
+    h1, .display-3 {
+        font-size: 1.85rem !important;
+    }
+
+    h2 {
+        font-size: 1.45rem !important;
+    }
+
+    .nav-pills#adminTabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .nav-pills#adminTabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .nav-pills#adminTabs .nav-link {
+        white-space: nowrap;
+        padding: 0.45rem 0.9rem !important;
+        font-size: 0.85rem;
     }
 }

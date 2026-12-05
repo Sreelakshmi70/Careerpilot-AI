@@ -12,8 +12,8 @@
         </a>
         <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
             <div>
-                <h2 class="fw-bold mb-1">🎯 Candidate Ranking & Screening</h2>
-                <h5 class="text-secondary mb-0">Role: <strong class="text-dark">{{ job.title }}</strong> &bull; 📍 {{ job.location }} ({{ job.job_type }})</h5>
+                <h2 class="fw-bold mb-1">Candidate Ranking &amp; Screening</h2>
+                <h5 class="text-secondary mb-0">Role: <strong class="text-dark">{{ job.title }}</strong> &bull; {{ job.location }} ({{ job.job_type }})</h5>
             </div>
             <div class="d-flex gap-2">
                 <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">
@@ -45,10 +45,10 @@
             All Candidates
         </a>
         <a href="?status=shortlisted" class="btn btn-sm {% if status_filter == 'shortlisted' %}btn-success{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
-            Shortlisted ⭐
+            Shortlisted
         </a>
         <a href="?status=interview" class="btn btn-sm {% if status_filter == 'interview' %}btn-warning text-dark{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
-            Interview Scheduled 📅
+            Interview Scheduled
         </a>
         <a href="?status=applied" class="btn btn-sm {% if status_filter == 'applied' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
             New Applied
@@ -72,7 +72,7 @@
                                 <div class="text-center">
                                     {% if forloop.counter == 1 and status_filter == 'all' %}
                                         <div class="badge bg-warning text-dark rounded-circle p-2 fs-6 shadow-sm" title="Top Ranked Candidate">
-                                            👑 #1
+                                            #1
                                         </div>
                                     {% else %}
                                         <div class="badge bg-light text-dark border rounded-circle p-2 fs-6">
@@ -94,15 +94,15 @@
                                 <span class="fw-bold small">AI Fit Score:</span>
                                 {% if app.match_score >= 75 %}
                                     <span class="badge bg-success-subtle text-success border border-success fs-6 rounded-pill px-3 py-1">
-                                        ⚡ {{ app.match_score }}% Strong Match
+                                        {{ app.match_score }}% Strong Match
                                     </span>
                                 {% elif app.match_score >= 50 %}
                                     <span class="badge bg-warning-subtle text-warning-emphasis border border-warning fs-6 rounded-pill px-3 py-1">
-                                        ⚖️ {{ app.match_score }}% Moderate Match
+                                        {{ app.match_score }}% Moderate Match
                                     </span>
                                 {% else %}
                                     <span class="badge bg-danger-subtle text-danger border border-danger fs-6 rounded-pill px-3 py-1">
-                                        ⚠️ {{ app.match_score }}% Low Match
+                                        {{ app.match_score }}% Low Match
                                     </span>
                                 {% endif %}
                             </div>
@@ -131,7 +131,7 @@
                             <div class="d-flex flex-column gap-2">
                                 {% if app.latest_resume %}
                                     <a href="{{ app.latest_resume.resume_file.url }}" target="_blank" class="btn btn-outline-dark btn-sm rounded-pill">
-                                        📄 View Full Resume
+                                        <i class="bi bi-file-earmark-pdf me-1"></i>View Full Resume
                                     </a>
                                 {% else %}
                                     <button class="btn btn-outline-secondary btn-sm rounded-pill" disabled>No Resume File</button>
@@ -144,8 +144,8 @@
                                         <option value="applied" {% if app.status == 'applied' %}selected{% endif %}>Applied</option>
                                         <option value="screening" {% if app.status == 'screening' %}selected{% endif %}>Under Review</option>
                                         <option value="interview" {% if app.status == 'interview' %}selected{% endif %}>Interview</option>
-                                        <option value="shortlisted" {% if app.status == 'shortlisted' %}selected{% endif %}>⭐ Shortlisted</option>
-                                        <option value="hired" {% if app.status == 'hired' %}selected{% endif %}>🎉 Hired</option>
+                                        <option value="shortlisted" {% if app.status == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+                                        <option value="hired" {% if app.status == 'hired' %}selected{% endif %}>Hired</option>
                                         <option value="rejected" {% if app.status == 'rejected' %}selected{% endif %}>Rejected</option>
                                     </select>
                                 </form>
@@ -159,7 +159,7 @@
         </div>
     {% else %}
         <div class="card border-0 shadow-sm rounded-4 text-center py-5">
-            <div class="fs-1 mb-2">📬</div>
+            <div class="fs-1 mb-2 text-muted"><i class="bi bi-inbox"></i></div>
             <h5 class="fw-bold">No candidates found for this view</h5>
             <p class="text-muted">Once candidates apply with their resumes, they will automatically be scored and ranked here.</p>
         </div>

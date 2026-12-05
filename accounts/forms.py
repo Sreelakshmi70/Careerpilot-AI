@@ -12,6 +12,15 @@ class RegisterForm(UserCreationForm):
         initial='student',
         widget=forms.Select(attrs={'class': 'form-select', 'id': 'id_role'})
     )
+    company_name = forms.CharField(
+        max_length=150,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'e.g. Acme Innovations Inc.',
+            'id': 'id_company_name'
+        })
+    )
 
     class Meta:
         model = CustomUser
@@ -40,3 +49,18 @@ class RegisterForm(UserCreationForm):
                 'class': 'form-control',
                 'placeholder': 'Confirm password'
             })
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email', '').strip().lower()
+        if CustomUser.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('An account with this email address already exists.')
+        return email
+
+    def clean(self):
+        cleaned_data = super().clean()
+        role = cleaned_data.get('role')
+        company_name = (cleaned_data.get('company_name') or '').strip()
+        if role == 'recruiter' and not company_name:
+            self.add_error('company_name', 'Please enter your company name to register as a recruiter.')
+        cleaned_data['company_name'] = company_name
+        return cleaned_data

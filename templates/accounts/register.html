@@ -30,14 +30,14 @@
                     <label class="role-option" onclick="selectRole('student')">
                         <input type="radio" name="role_choice" value="student" checked id="role_radio_student">
                         <div class="role-card-pill" id="pill_student">
-                            <span>🎓</span>
+                            <i class="bi bi-mortarboard"></i>
                             <span>Candidate / Student</span>
                         </div>
                     </label>
                     <label class="role-option" onclick="selectRole('recruiter')">
                         <input type="radio" name="role_choice" value="recruiter" id="role_radio_recruiter">
                         <div class="role-card-pill" id="pill_recruiter">
-                            <span>💼</span>
+                            <i class="bi bi-briefcase"></i>
                             <span>Recruiter / Employer</span>
                         </div>
                     </label>
@@ -48,6 +48,15 @@
                 </div>
                 {% if form.role.errors %}
                     <div class="text-danger small mt-1">{{ form.role.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Company Name Field (Shown for Recruiters) -->
+            <div class="form-field-group mb-3" id="company_name_group" style="display: none;">
+                <label for="id_company_name" class="form-label small fw-semibold text-secondary mb-1">Company Name</label>
+                {{ form.company_name }}
+                {% if form.company_name.errors %}
+                    <div class="text-danger small mt-1">{{ form.company_name.errors.0 }}</div>
                 {% endif %}
             </div>
 
@@ -111,7 +120,8 @@
 
         <!-- Trust Badge -->
         <div class="trust-badge-footer">
-            <span>🔒 Secure AI Career Platform</span>
+            <i class="bi bi-shield-lock"></i>
+            <span>Secure AI Career Platform</span>
         </div>
 
     </div>
@@ -125,11 +135,17 @@ function selectRole(roleVal) {
     }
     const radioStudent = document.getElementById('role_radio_student');
     const radioRecruiter = document.getElementById('role_radio_recruiter');
+    const companyGroup = document.getElementById('company_name_group');
+    const companyInput = document.getElementById('id_company_name');
 
     if (roleVal === 'student') {
         if (radioStudent) radioStudent.checked = true;
+        if (companyGroup) companyGroup.style.display = 'none';
+        if (companyInput) companyInput.required = false;
     } else {
         if (radioRecruiter) radioRecruiter.checked = true;
+        if (companyGroup) companyGroup.style.display = 'block';
+        if (companyInput) companyInput.required = true;
     }
 }
 

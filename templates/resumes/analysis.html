@@ -10,7 +10,7 @@
             <a href="{% url 'resume_list' %}" class="text-decoration-none text-muted fw-semibold">
                 &larr; Back to My Resumes
             </a>
-            <h2 class="fw-bold mt-2 mb-0">⚡ AI ATS Resume Intelligence</h2>
+            <h2 class="fw-bold mt-2 mb-0">AI ATS Resume Intelligence</h2>
             {% if resume %}
                 <p class="text-muted small">Analyzing: <span class="fw-bold text-dark">{{ resume.title }}</span></p>
             {% endif %}
@@ -18,7 +18,7 @@
         <div>
             {% if resume %}
                 <a href="{% url 'analyze_resume_detail' resume.id %}?reanalyze=true" class="btn btn-outline-primary rounded-pill px-3 shadow-sm">
-                    🔄 Re-analyze Resume
+                    <i class="bi bi-arrow-clockwise me-1"></i>Re-analyze Resume
                 </a>
             {% endif %}
         </div>
@@ -32,16 +32,33 @@
                     ATS COMPATIBILITY RATING
                 </span>
 
-                <!-- Circular / Score Gauge -->
-                <div class="py-2">
+                <!-- Circular Animated Score Gauge -->
+                <div class="py-2 d-flex flex-column align-items-center">
+                    <div class="position-relative d-inline-flex align-items-center justify-content-center mb-2" style="width: 160px; height: 160px;">
+                        <svg width="160" height="160" viewBox="0 0 160 160" style="transform: rotate(-90deg);">
+                            <circle cx="80" cy="80" r="68" fill="none" stroke="#e2e8f0" stroke-width="12" />
+                            <circle
+                                id="atsScoreArc"
+                                cx="80" cy="80" r="68" fill="none"
+                                stroke="{% if result.score >= 75 %}#16a34a{% elif result.score >= 50 %}#eab308{% else %}#dc2626{% endif %}"
+                                stroke-width="12"
+                                stroke-linecap="round"
+                                stroke-dasharray="427.25"
+                                stroke-dashoffset="427.25"
+                                data-score="{{ result.score }}"
+                                style="transition: stroke-dashoffset 1s cubic-bezier(0.16, 1, 0.3, 1);"
+                            />
+                        </svg>
+                        <div class="position-absolute text-center">
+                            <div class="display-6 fw-bold mb-0 {% if result.score >= 75 %}text-success{% elif result.score >= 50 %}text-warning{% else %}text-danger{% endif %}" id="atsScoreCounter">{{ result.score }}</div>
+                            <div class="small text-muted fw-semibold">/ 100</div>
+                        </div>
+                    </div>
                     {% if result.score >= 75 %}
-                        <div class="display-1 fw-bold text-success">{{ result.score }}<span class="fs-4 text-muted">/100</span></div>
                         <span class="badge bg-success-subtle text-success fs-6 px-3 py-1 rounded-pill">Excellent Match</span>
                     {% elif result.score >= 50 %}
-                        <div class="display-1 fw-bold text-warning">{{ result.score }}<span class="fs-4 text-muted">/100</span></div>
-                        <span class="badge bg-warning-subtle text-warning fs-6 px-3 py-1 rounded-pill">Good Potential</span>
+                        <span class="badge bg-warning-subtle text-warning-emphasis fs-6 px-3 py-1 rounded-pill">Good Potential</span>
                     {% else %}
-                        <div class="display-1 fw-bold text-danger">{{ result.score }}<span class="fs-4 text-muted">/100</span></div>
                         <span class="badge bg-danger-subtle text-danger fs-6 px-3 py-1 rounded-pill">Needs Improvement</span>
                     {% endif %}
                 </div>
@@ -49,7 +66,7 @@
                 <hr class="my-4 text-muted">
 
                 <!-- Score Breakdown -->
-                <h6 class="fw-bold text-start mb-3">📊 ATS Scoring Breakdown</h6>
+                <h6 class="fw-bold text-start mb-3">ATS Scoring Breakdown</h6>
 
                 <div class="mb-3 text-start">
                     <div class="d-flex justify-content-between small mb-1">
@@ -94,7 +111,7 @@
                 <!-- Career Role Badge -->
                 <div class="mt-4 p-3 bg-light rounded-3 text-start">
                     <small class="text-muted d-block">Predicted Career Specialization</small>
-                    <span class="fw-bold fs-5 text-dark">🎯 {{ result.role }}</span>
+                    <span class="fw-bold fs-5 text-dark">{{ result.role }}</span>
                 </div>
             </div>
         </div>
@@ -105,7 +122,7 @@
 
                 <!-- Actionable AI Recommendations -->
                 <div class="card border-0 shadow-sm rounded-4 p-4 border-start border-4 border-primary">
-                    <h5 class="fw-bold mb-2">💡 AI Executive Advice</h5>
+                    <h5 class="fw-bold mb-2"><i class="bi bi-lightbulb text-primary me-2"></i>AI Executive Advice</h5>
                     <p class="text-secondary mb-0 leading-relaxed">
                         {{ result.recommendations }}
                     </p>
@@ -115,11 +132,11 @@
                 <div class="row g-3">
                     <div class="col-md-6">
                         <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-success-subtle bg-opacity-25 border border-success-subtle">
-                            <h6 class="fw-bold text-success mb-3">✅ Key Strengths</h6>
+                            <h6 class="fw-bold text-success mb-3"><i class="bi bi-check-circle me-1"></i>Key Strengths</h6>
                             <ul class="list-unstyled mb-0 small">
                                 {% for item in result.strengths %}
                                     <li class="mb-2 d-flex align-items-start">
-                                        <span class="me-2 text-success">✔</span>
+                                        <i class="bi bi-check2 me-2 text-success mt-1"></i>
                                         <span>{{ item }}</span>
                                     </li>
                                 {% empty %}
@@ -131,11 +148,11 @@
 
                     <div class="col-md-6">
                         <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-warning-subtle bg-opacity-25 border border-warning-subtle">
-                            <h6 class="fw-bold text-warning-emphasis mb-3">⚠️ Areas to Improve</h6>
+                            <h6 class="fw-bold text-warning-emphasis mb-3"><i class="bi bi-exclamation-triangle me-1"></i>Areas to Improve</h6>
                             <ul class="list-unstyled mb-0 small">
                                 {% for item in result.weaknesses %}
                                     <li class="mb-2 d-flex align-items-start">
-                                        <span class="me-2 text-warning-emphasis">⚠</span>
+                                        <i class="bi bi-dot me-1 text-warning-emphasis"></i>
                                         <span>{{ item }}</span>
                                     </li>
                                 {% empty %}
@@ -148,7 +165,7 @@
 
                 <!-- Skill Analysis -->
                 <div class="card border-0 shadow-sm rounded-4 p-4">
-                    <h5 class="fw-bold mb-3">🛠️ Skill Alignment Breakdown</h5>
+                    <h5 class="fw-bold mb-3">Skill Alignment Breakdown</h5>
 
                     <h6 class="small text-muted fw-bold mb-2">FOUND SKILLS ({{ result.matched|length }})</h6>
                     <div class="d-flex flex-wrap gap-2 mb-4">
@@ -190,7 +207,10 @@
                 {% endif %}
 
                 <!-- Call to action -->
-                <div class="d-flex gap-2 justify-content-end">
+                <div class="d-flex flex-wrap gap-2 justify-content-end">
+                    <a href="{% url 'career_roadmap' %}" class="btn btn-outline-success rounded-pill px-4">
+                        <i class="bi bi-signpost-split me-1"></i>Skill Roadmap
+                    </a>
                     <a href="{% url 'upload_resume' %}" class="btn btn-outline-secondary rounded-pill px-4">
                         Upload Another
                     </a>
@@ -203,4 +223,20 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const arc = document.getElementById('atsScoreArc');
+    if (arc) {
+        const score = Math.max(0, Math.min(100, parseInt(arc.dataset.score || '0', 10)));
+        const circumference = 427.25;
+        const offset = circumference - (score / 100) * circumference;
+        requestAnimationFrame(function() {
+            setTimeout(function() {
+                arc.style.strokeDashoffset = offset;
+            }, 100);
+        });
+    }
+});
+</script>
 {% endblock %}

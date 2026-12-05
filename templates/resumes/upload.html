@@ -2,87 +2,159 @@
 {% load static %}
 
 {% block extra_css %}
-
 <link rel="stylesheet" href="{% static 'css/resume.css' %}">
 {% endblock %}
 
 {% block content %}
-
 <div class="container py-5">
     <div class="row justify-content-center">
- <div class="col-lg-7">
+        <div class="col-lg-7">
 
-        <div class="card border-0 shadow-lg rounded-4 p-5 upload-card">
+            <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 upload-card fade-in-up">
 
-            <div class="text-center mb-4">
-                <div class="upload-icon mb-3">📄</div>
+                <div class="text-center mb-4">
+                    <div class="upload-icon mb-3"><i class="bi bi-file-earmark-text"></i></div>
 
-                <h2 class="fw-bold mb-2">Upload Your Resume</h2>
+                    <h2 class="fw-bold mb-2">Upload Your Resume</h2>
 
-                <p class="text-muted mb-0">
-                    Upload your latest ATS-friendly resume in PDF format and get an AI-powered analysis.
-                </p>
-            </div>
-
-            <form method="post" enctype="multipart/form-data" class="d-grid gap-4">
-                {% csrf_token %}
-
-                <div>
-                    <label class="form-label fw-semibold">Resume Title</label>
-                    {{ form.title }}
+                    <p class="text-muted mb-0">
+                        Upload your latest ATS-friendly resume in PDF format and get an AI-powered analysis.
+                    </p>
                 </div>
 
-                <div>
-                    <label class="form-label fw-semibold">Choose Resume (PDF)</label>
+                <form method="post" enctype="multipart/form-data" class="d-grid gap-4" id="resumeUploadForm">
+                    {% csrf_token %}
 
-                    <div class="upload-dropzone p-4 text-center rounded-4 border border-2 border-primary-subtle bg-light">
-                        <div class="display-6 mb-2">☁️</div>
-                        <p class="fw-semibold mb-1">Drag & drop your resume here</p>
-                        <p class="text-muted small mb-3">or click below to browse files</p>
+                    {% if form.errors %}
+                        <div class="alert alert-danger rounded-3 small mb-0">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
 
-                        {{ form.resume_file }}
-                    </div>
-
-                    <div class="form-text mt-2">
-                        Supported format: PDF (Max 5MB)
-                    </div>
-                </div>
-
-                <button type="submit" class="btn btn-primary btn-lg rounded-pill py-3 upload-btn">
-                    🚀 Upload & Analyze Resume
-                </button>
-            </form>
-
-            <div class="alert alert-info border-0 rounded-4 mt-4 mb-0">
-                <strong>What happens next?</strong>
-                <ul class="mb-0 mt-2 ps-3">
-                    <li>ATS compatibility score</li>
-                    <li>Matched skills</li>
-                    <li>Missing keywords</li>
-                    <li>Personalized improvement suggestions</li>
-                </ul>
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-</div>
-<div class="container py-5">
-
-    {% if messages %}
-        <div class="mb-4">
-            {% for message in messages %}
-                <div class="custom-toast success-toast d-flex align-items-center gap-3">
-                    <div class="toast-icon">✅</div>
                     <div>
-                        <div class="fw-bold text-dark">Success</div>
-                        <div class="text-muted small">{{ message }}</div>
+                        <label class="form-label fw-semibold">Resume Title</label>
+                        {{ form.title }}
                     </div>
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
 
+                    <div>
+                        <label class="form-label fw-semibold">Choose Resume (PDF)</label>
+
+                        <div class="upload-dropzone p-4 text-center rounded-4 border border-2 border-primary-subtle bg-light" id="dropzoneArea">
+                            <div class="display-6 mb-2 text-primary"><i class="bi bi-cloud-arrow-up"></i></div>
+                            <p class="fw-semibold mb-1" id="dropzoneTitle">Drag &amp; drop your resume here</p>
+                            <p class="text-muted small mb-3" id="dropzoneSubtitle">or click below to browse PDF files</p>
+
+                            {{ form.resume_file }}
+
+                            <div id="filePreviewBox" class="d-none mt-3 p-3 bg-white rounded-3 border text-start align-items-center justify-content-between gap-2">
+                                <div class="d-flex align-items-center gap-2 text-truncate">
+                                    <i class="bi bi-file-earmark-pdf-fill text-danger fs-4"></i>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-dark text-truncate" id="selectedFileName"></div>
+                                        <div class="text-muted" style="font-size: 0.75rem;" id="selectedFileMeta"></div>
+                                    </div>
+                                </div>
+                                <span class="badge rounded-pill" id="selectedFileBadge">Ready</span>
+                            </div>
+                        </div>
+
+                        <div class="form-text mt-2">
+                            Supported format: PDF (Max 5MB)
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill py-3 upload-btn" data-loading-text="Uploading Resume...">
+                        <i class="bi bi-upload me-2"></i>Upload &amp; Analyze Resume
+                    </button>
+                </form>
+
+                <div class="alert alert-info border-0 rounded-4 mt-4 mb-0">
+                    <strong>What happens next?</strong>
+                    <ul class="mb-0 mt-2 ps-3 small">
+                        <li>ATS compatibility score out of 100</li>
+                        <li>Matched and missing role skills</li>
+                        <li>Section &amp; impact metrics audit</li>
+                        <li>Personalized improvement suggestions</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dropzone = document.getElementById('dropzoneArea');
+    const fileInput = document.querySelector('#resumeUploadForm input[type="file"]');
+    const previewBox = document.getElementById('filePreviewBox');
+    const fileNameEl = document.getElementById('selectedFileName');
+    const fileMetaEl = document.getElementById('selectedFileMeta');
+    const fileBadgeEl = document.getElementById('selectedFileBadge');
+
+    if (!dropzone || !fileInput) return;
+
+    function updatePreview(file) {
+        if (!file) {
+            previewBox.classList.add('d-none');
+            previewBox.classList.remove('d-flex');
+            return;
+        }
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        const isPdf = file.name.toLowerCase().endsWith('.pdf');
+        const withinLimit = file.size <= 5 * 1024 * 1024;
+
+        fileNameEl.textContent = file.name;
+        fileMetaEl.textContent = `${sizeMB} MB`;
+
+        if (!isPdf) {
+            fileBadgeEl.className = 'badge bg-danger rounded-pill';
+            fileBadgeEl.textContent = 'PDF Only';
+        } else if (!withinLimit) {
+            fileBadgeEl.className = 'badge bg-danger rounded-pill';
+            fileBadgeEl.textContent = 'Over 5MB';
+        } else {
+            fileBadgeEl.className = 'badge bg-success rounded-pill';
+            fileBadgeEl.textContent = 'Ready';
+        }
+
+        previewBox.classList.remove('d-none');
+        previewBox.classList.add('d-flex');
+    }
+
+    fileInput.addEventListener('change', function() {
+        updatePreview(this.files[0]);
+    });
+
+    ['dragenter', 'dragover'].forEach(evt => {
+        dropzone.addEventListener(evt, function(e) {
+            e.preventDefault();
+            dropzone.classList.add('drag-over');
+        });
+    });
+
+    ['dragleave', 'drop'].forEach(evt => {
+        dropzone.addEventListener(evt, function(e) {
+            e.preventDefault();
+            dropzone.classList.remove('drag-over');
+        });
+    });
+
+    dropzone.addEventListener('drop', function(e) {
+        const files = e.dataTransfer.files;
+        if (files && files.length > 0) {
+            fileInput.files = files;
+            updatePreview(files[0]);
+        }
+    });
+});
+</script>
 {% endblock %}

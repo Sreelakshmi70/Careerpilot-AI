@@ -12,11 +12,11 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-            <h2 class="fw-bold mb-1">🔍 Browse Jobs</h2>
+            <h2 class="fw-bold mb-1">Browse Jobs</h2>
             <p class="text-muted mb-0">Discover opportunities curated with AI matching</p>
         </div>
         <a href="{% url 'applied_jobs' %}" class="btn btn-outline-primary rounded-pill px-4">
-            📋 My Applications
+            <i class="bi bi-clipboard-check me-1"></i>My Applications
         </a>
     </div>
 
@@ -27,7 +27,7 @@
             <div class="col-12 col-md-4">
                 <label class="form-label small fw-semibold text-secondary mb-1">Keyword</label>
                 <div class="input-group">
-                    <span class="input-group-text bg-light border-end-0">🔎</span>
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
                     <input 
                         type="text" 
                         name="q" 
@@ -87,29 +87,33 @@
     </div>
 
     {% if jobs %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-muted small fw-semibold">Showing <strong>{{ jobs.count }}</strong> open position{{ jobs.count|pluralize }}</span>
+        </div>
+
         <div class="row g-4">
             {% for job in jobs %}
             <div class="col-md-6 col-lg-4">
-                <div class="card border-0 shadow-sm rounded-4 h-100 p-4 position-relative d-flex flex-column">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-4 position-relative d-flex flex-column interactive-card">
 
                     <div class="mb-3">
                         <h5 class="fw-bold mb-1">{{ job.title }}</h5>
-                        <p class="text-muted mb-0 fw-semibold">🏢 {{ job.recruiter.company_name }}</p>
+                        <p class="text-muted mb-0 fw-semibold"><i class="bi bi-building me-1"></i>{{ job.recruiter.company_name }}</p>
                     </div>
 
                     <div class="d-flex flex-wrap gap-2 mb-3">
-                        <span class="badge bg-light text-dark border">📍 {{ job.location }}</span>
-                        <span class="badge bg-light text-dark border">💼 {{ job.job_type }}</span>
-                        <span class="badge bg-light text-dark border">🎯 {{ job.experience }}</span>
+                        <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+                        <span class="badge bg-light text-dark border"><i class="bi bi-briefcase me-1"></i>{{ job.job_type }}</span>
+                        <span class="badge bg-light text-dark border"><i class="bi bi-award me-1"></i>{{ job.experience }}</span>
                         {% if job.salary %}
-                        <span class="badge bg-light text-dark border">💰 {{ job.salary }}</span>
+                        <span class="badge bg-light text-dark border"><i class="bi bi-currency-rupee me-1"></i>{{ job.salary }}</span>
                         {% endif %}
                     </div>
 
                     {% if job.skills %}
                     <div class="mb-3">
                         <small class="text-muted d-block mb-1">Required Skills:</small>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle text-wrap text-start">
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle text-wrap text-start skill-chip">
                             {{ job.skills }}
                         </span>
                     </div>
@@ -119,30 +123,94 @@
 
                     {% if job.deadline %}
                     <p class="text-muted small mb-3">
-                        ⏰ Deadline: <strong>{{ job.deadline|date:"d M Y" }}</strong>
+                        <i class="bi bi-calendar-event me-1"></i>Deadline: <strong>{{ job.deadline|date:"d M Y" }}</strong>
                     </p>
                     {% endif %}
 
-                    <div class="mt-auto pt-3 border-top">
+                    <div class="mt-auto pt-3 border-top d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#jobModal{{ job.id }}">
+                            Details
+                        </button>
                         {% if job.id in applied_jobs %}
-                            <button class="btn btn-success rounded-pill w-100" disabled>
-                                ✅ Already Applied
+                            <button class="btn btn-success rounded-pill flex-grow-1" disabled>
+                                <i class="bi bi-check-circle me-1"></i>Applied
                             </button>
                         {% else %}
-                            <a href="{% url 'apply_job' job.id %}" class="btn btn-primary rounded-pill w-100">
-                                Apply with AI Resume
+                            <a href="{% url 'apply_job' job.id %}" class="btn btn-primary rounded-pill flex-grow-1">
+                                Apply with AI
                             </a>
                         {% endif %}
                     </div>
 
                 </div>
             </div>
+
+            <!-- Job Details Modal -->
+            <div class="modal fade" id="jobModal{{ job.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content border-0 rounded-4 shadow-lg">
+                        <div class="modal-header border-0 pb-0 px-4 pt-4">
+                            <div>
+                                <h4 class="modal-title fw-bold mb-1">{{ job.title }}</h4>
+                                <p class="text-muted mb-0 fw-semibold"><i class="bi bi-building me-1"></i>{{ job.recruiter.company_name }}</p>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                            <div class="d-flex flex-wrap gap-2 mb-4">
+                                <span class="badge bg-light text-dark border px-3 py-2"><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+                                <span class="badge bg-light text-dark border px-3 py-2"><i class="bi bi-briefcase me-1"></i>{{ job.job_type }}</span>
+                                <span class="badge bg-light text-dark border px-3 py-2"><i class="bi bi-award me-1"></i>{{ job.experience }}</span>
+                                {% if job.salary %}
+                                <span class="badge bg-light text-dark border px-3 py-2"><i class="bi bi-currency-rupee me-1"></i>{{ job.salary }}</span>
+                                {% endif %}
+                                <span class="badge bg-light text-dark border px-3 py-2"><i class="bi bi-people me-1"></i>{{ job.vacancies }} Opening{{ job.vacancies|pluralize }}</span>
+                            </div>
+
+                            {% if job.qualification %}
+                            <div class="mb-3">
+                                <h6 class="small text-muted text-uppercase fw-bold mb-1">Qualification</h6>
+                                <p class="mb-0 text-dark">{{ job.qualification }}</p>
+                            </div>
+                            {% endif %}
+
+                            {% if job.skills %}
+                            <div class="mb-3">
+                                <h6 class="small text-muted text-uppercase fw-bold mb-1">Required Skills</h6>
+                                <p class="mb-0 text-primary fw-semibold">{{ job.skills }}</p>
+                            </div>
+                            {% endif %}
+
+                            <div class="mb-3">
+                                <h6 class="small text-muted text-uppercase fw-bold mb-1">Job Description</h6>
+                                <p class="text-secondary mb-0" style="white-space: pre-line;">{{ job.description }}</p>
+                            </div>
+
+                            {% if job.deadline %}
+                            <div class="small text-muted mt-3">
+                                <i class="bi bi-calendar-event me-1"></i>Application Deadline: <strong>{{ job.deadline|date:"d M Y" }}</strong>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="modal-footer border-0 px-4 pb-4 pt-0">
+                            <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                            {% if job.id in applied_jobs %}
+                                <button class="btn btn-success rounded-pill px-4" disabled>Already Applied</button>
+                            {% else %}
+                                <a href="{% url 'apply_job' job.id %}" class="btn btn-primary rounded-pill px-4">
+                                    Apply Now with AI Resume
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
             {% endfor %}
         </div>
     {% else %}
         <div class="text-center py-5 bg-white rounded-4 shadow-sm p-5">
-            <div style="font-size: 3.5rem;">🔎</div>
-            <h4 class="fw-bold mt-3 mb-2">No jobs matched your criteria</h4>
+            <div class="text-muted mb-2" style="font-size: 2.5rem;"><i class="bi bi-search"></i></div>
+            <h4 class="fw-bold mt-2 mb-2">No jobs matched your criteria</h4>
             <p class="text-muted">Try clearing your filters or searching with different keywords.</p>
             <a href="{% url 'job_list' %}" class="btn btn-outline-primary rounded-pill px-4 mt-2">
                 Reset All Filters

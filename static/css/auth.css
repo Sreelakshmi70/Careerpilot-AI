@@ -152,7 +152,11 @@ body {
 }
 
 .modern-auth-card .form-control,
-.modern-auth-card .form-select {
+.modern-auth-card .form-select,
+.modern-auth-card .form-field-group input[type="password"],
+.modern-auth-card .form-field-group input[type="email"],
+.modern-auth-card .form-field-group input[type="text"] {
+    width: 100%;
     height: 44px;
     border-radius: 10px;
     border: 1.5px solid var(--border-subtle);
@@ -164,7 +168,8 @@ body {
 }
 
 .modern-auth-card .form-control:focus,
-.modern-auth-card .form-select:focus {
+.modern-auth-card .form-select:focus,
+.modern-auth-card .form-field-group input:focus {
     background-color: #ffffff;
     border-color: var(--brand-primary);
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
@@ -274,18 +279,32 @@ body {
 /* ==========================================================
    RESPONSIVE MEDIA QUERIES
 ========================================================== */
+/* Tablet & Laptop (576px - 991.98px) */
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .auth-page-wrapper {
+        padding: 28px 20px;
+    }
+}
+
+/* Mobile Phone (<= 575.98px) */
 @media (max-width: 575.98px) {
     .auth-page-wrapper {
         padding: 18px 12px;
+        min-height: auto;
     }
 
     .modern-auth-card {
-        padding: 28px 20px;
+        padding: 26px 18px;
         border-radius: 18px;
     }
 
     .auth-header-title {
-        font-size: 1.4rem;
+        font-size: 1.35rem;
+    }
+
+    .role-segmented-toggle {
+        flex-direction: column;
+        gap: 6px;
     }
 
     .modern-auth-card .form-control,

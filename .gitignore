@@ -4,9 +4,13 @@ __pycache__/
 *$py.class
 *.pyc
 
-# Local Django database (optional: comment out if you want to keep initial sqlite)
-# db.sqlite3
+# Local Django database & logs
+db.sqlite3
+db.sqlite3-journal
 *.log
+
+# Collected static files
+staticfiles/
 
 # Media files (ignore actual uploaded user resumes)
 media/resumes/*
